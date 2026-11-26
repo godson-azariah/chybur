@@ -16,7 +16,8 @@ export default function ComingSoonPage() {
       <LogoTab />
 
       <main className="mx-auto grid min-h-dvh max-w-[1440px] content-center items-center gap-8 px-5 pt-24 pb-12 sm:px-10 lg:grid-cols-[1fr_auto] lg:gap-16 lg:py-20">
-        <div>
+        {/* A size container: the headline scales with this column's width. */}
+        <div className="@container">
           <p className="animate-rise flex items-center gap-3 font-mono text-xs tracking-[0.2em] text-mint uppercase" style={{ animationDelay: "200ms" }}>
             <span className="h-px w-8 bg-mint" />
             Coming soon
@@ -24,17 +25,30 @@ export default function ComingSoonPage() {
 
           <ScrambleText
             as="h1"
-            text="Something secure is on its way."
+            text={"Operate with\nconfidence"}
             intro
             introDelay={HEADLINE_DELAY}
             introDuration={1200}
             radius={130}
-            className="mt-6 max-w-[12ch] text-[clamp(2.6rem,5.6vw,6.25rem)] leading-[1] font-medium tracking-[-0.035em] text-balance text-frost"
+            // Always two lines: "Operate with" needs ~5.8em, so 15.5% of the column keeps it on one line.
+            className="mt-6 text-[clamp(2.4rem,15.5cqw,5.5rem)] leading-[1] font-medium tracking-[-0.035em] text-frost"
           />
 
-          <p className="animate-rise mt-6 max-w-md text-base leading-relaxed text-balance text-haze sm:text-lg" style={{ animationDelay: "1300ms" }}>
-            Chybur is building something new in cyber security. This is where it will live.
+          <p className="animate-rise mt-6 max-w-lg text-base leading-relaxed text-balance text-haze sm:text-lg" style={{ animationDelay: "1300ms" }}>
+            Chybur brings cybersecurity and IT service management together, helping businesses reduce risk, strengthen their infrastructure and simplify IT operations. Our new site is on its way.
           </p>
+
+          <ul
+            className="animate-rise mt-7 flex flex-wrap gap-x-6 gap-y-2 font-mono text-xs tracking-[0.15em] text-mint uppercase"
+            style={{ animationDelay: "1450ms" }}
+          >
+            {site.services.map((s) => (
+              <li key={s} className="flex items-center gap-2">
+                <span aria-hidden="true" className="size-1.5 bg-mint" />
+                {s}
+              </li>
+            ))}
+          </ul>
 
           {site.contactEmail && (
             <a
@@ -49,7 +63,7 @@ export default function ComingSoonPage() {
 
         {/* Desktop only: on phones and tablets the page is just the text over the ASCII background. */}
         <div className="hidden justify-center lg:flex">
-          <TerminalStack className="w-full lg:w-[min(54vw,960px,calc((100dvh-11rem)*1.16))]" />
+          <TerminalStack className="w-full lg:w-[min(50vw,840px,calc((100dvh-11rem)*1.16))]" />
         </div>
       </main>
     </div>

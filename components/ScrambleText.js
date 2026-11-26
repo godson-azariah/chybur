@@ -19,7 +19,7 @@ const TICK_MS = 45;
 const BURST_MS = 750;
 
 const randomGlyph = () => GLYPHS[(Math.random() * GLYPHS.length) | 0];
-const isBlank = (ch) => ch === " ";
+const isBlank = (ch) => ch === " " || ch === "\n"; // "\n" in `text` forces a line break
 
 // Deterministic, so the server and the client render the same first frame.
 const cipherOf = (chars) =>
@@ -146,7 +146,13 @@ export default function ScrambleText({
   return (
     <Tag ref={rootRef} {...rest} {...handlers}>
       {chars.map((ch, i) =>
-        isBlank(ch) ? (
+        ch === "\n" ? (
+          // The space keeps the words apart for search engines and screen readers.
+          <span key={i}>
+            {" "}
+            <br />
+          </span>
+        ) : isBlank(ch) ? (
           " "
         ) : (
           // The overlay comes first: placed after the glyph, it can fall onto
