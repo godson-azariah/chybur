@@ -40,9 +40,9 @@
     }
   }
 
-  /* Slow drift for the background colour fields. */
-  /* The fields are small elements scaled up: a soft gradient looks the same,
-     and the GPU textures stay a quarter of the size. */
+  /* Slow drift for the background colour fields. The fields are small
+     elements scaled up: a soft gradient looks the same, and the GPU textures
+     stay a quarter of the size. */
   @keyframes drift-a {
     from {
       transform: translate(-8%, -6%) scale(2);
@@ -60,118 +60,104 @@
       transform: translate(-12%, -8%) scale(1.9);
     }
   }
-
-
 }
 
-/* Background grid: lines and crosshairs every 120px. */
+/* Background grid: fine, faint lines every 96px. */
 @utility cyber-grid {
   background-image:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cpath d='M0 6H13M6.5 0V13' stroke='%233ee0b5' stroke-opacity='.5'/%3E%3C/svg%3E"),
-    linear-gradient(rgb(62 224 181 / 0.055) 1px, transparent 1px),
-    linear-gradient(90deg, rgb(62 224 181 / 0.055) 1px, transparent 1px);
+    linear-gradient(rgb(62 224 181 / 0.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(62 224 181 / 0.045) 1px, transparent 1px);
   background-size:
-    120px 120px,
-    120px 120px,
-    120px 120px;
-  background-position:
-    -6px -6px,
-    0 0,
-    0 0;
+    96px 96px,
+    96px 96px;
+  background-position: center;
 }
 
-/* ---- Terminal stack (components/TerminalStack.js) ---- */
-
-/* The vignette: the whole stack fades out at its edges. The windows are their
-   own GPU layers, so the mask is applied when compositing, not repainted. */
+/* ---- Side terminal stacks (components/TerminalStack.js) ----
+   A design detail: low contrast, no glow, and faded into the background
+   toward the page centre and at the top and bottom. */
 .term-stage-wrap {
   position: relative;
   container-type: inline-size;
-  mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, #000 55%, transparent 100%);
+  mask-composite: intersect;
 }
-
+.term-fade-l {
+  mask-image:
+    linear-gradient(to bottom, transparent, #000 18%, #000 82%, transparent),
+    linear-gradient(to right, #000 35%, transparent 100%);
+}
+.term-fade-r {
+  mask-image:
+    linear-gradient(to bottom, transparent, #000 18%, #000 82%, transparent),
+    linear-gradient(to left, #000 35%, transparent 100%);
+}
 .term-stage {
   position: relative;
   font-family: var(--font-mono);
   line-height: 1.25;
-  color: var(--color-mint);
 }
-
 .term-win {
   position: absolute;
   display: flex;
   flex-direction: column;
-  border: 1px solid rgb(62 224 181 / 0.5);
-  background: rgb(2 12 9 / 0.86);
-  box-shadow:
-    0 0 2em rgb(0 141 113 / 0.28),
-    inset 0 0 2.5em rgb(0 141 113 / 0.1);
+  border: 1px solid rgb(230 242 238 / 0.08);
+  border-radius: 0.6em;
+  background: rgb(6 13 12 / 0.92);
   transform-origin: center;
-  transition: opacity 0.45s ease;
   /* Each window is its own layer, and its repaints stay inside it. */
   contain: strict;
   will-change: transform;
 }
 .term-win[data-z="0"] {
   z-index: 1;
-  opacity: 0.42;
+  opacity: 0.22;
 }
 .term-win[data-z="1"] {
   z-index: 2;
-  opacity: 0.72;
+  opacity: 0.32;
 }
 .term-win[data-z="2"] {
   z-index: 3;
+  opacity: 0.42;
 }
-.term-stage[data-alert] .term-win:not(.term-alert) {
-  opacity: 0.14;
-}
-
 .term-bar {
   display: flex;
-  justify-content: space-between;
-  height: 1.25em;
+  align-items: center;
+  gap: 1.5ch;
+  height: 1.6em;
   padding: 0 1ch;
-  background: rgb(0 141 113 / 0.4);
-  color: var(--color-frost);
-  text-transform: uppercase;
+  background: rgb(230 242 238 / 0.03);
+  border-bottom: 1px solid rgb(230 242 238 / 0.06);
+  color: var(--color-haze);
   white-space: nowrap;
   overflow: hidden;
 }
-
+.term-dots {
+  flex: none;
+  width: 3.2ch;
+  height: 0.55em;
+  background:
+    radial-gradient(circle, rgb(230 242 238 / 0.2) 45%, transparent 50%) 0 0 / 0.55em 0.55em no-repeat,
+    radial-gradient(circle, rgb(230 242 238 / 0.2) 45%, transparent 50%) 1.25ch 0 / 0.55em 0.55em no-repeat,
+    radial-gradient(circle, rgb(230 242 238 / 0.2) 45%, transparent 50%) 2.5ch 0 / 0.55em 0.55em no-repeat;
+}
 .term-body {
   flex: 1;
   margin: 0;
-  padding: 0 1ch;
+  padding: 0.4em 1ch 0;
   overflow: hidden;
   white-space: pre;
   font: inherit;
+  color: var(--color-haze);
 }
 .term-body i {
   font-style: normal;
 }
 .term-body .d {
-  opacity: 0.45;
+  opacity: 0.5;
 }
 .term-body .h {
-  color: var(--color-frost);
-  text-shadow: 0 0 0.6em rgb(62 224 181 / 0.95);
-}
-.term-body .r {
-  color: var(--color-red);
-  text-shadow: 0 0 0.6em rgb(229 72 41 / 0.9);
-}
-
-/* The status window: calm, brighter mint; the selected button is the one red accent. */
-.term-alert {
-  z-index: 10;
-  border-color: rgb(62 224 181 / 0.9);
-  box-shadow:
-    0 0 3em rgb(62 224 181 / 0.25),
-    inset 0 0 3em rgb(0 141 113 / 0.12);
-}
-.term-alert .term-bar {
-  background: rgb(0 141 113 / 0.85);
+  color: rgb(62 224 181 / 0.8);
 }
 
 @layer base {

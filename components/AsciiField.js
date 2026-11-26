@@ -2,17 +2,21 @@
 
 import { useEffect, useRef } from "react";
 
-// Background ASCII: two bands, along the top and bottom of the page, where
-// characters change in place to a slow flowing wave (classic ASCII plasma).
-// Strongest at the page edge (~30%), fading out toward the middle, which is
-// left to the grid.
+// Background: matrix-style rain in two bands, along the top and bottom of the
+// page. Columns of random letters, numbers and symbols fall, each drop with a
+// bright leading character and a trail that fades away behind it. Drops start
+// and stop at random, so it never looks uniform. Faint, and each band fades
+// out toward the middle of the page, which stays clean for the text.
 //
-// Kept light: two short canvases at 1x pixel density, ~10fps, and only the
-// cells whose character changed get redrawn. Paused when the tab is hidden;
-// a single still frame for reduced motion.
+// Built to cost very little: per frame, one "fade" pass over the band and one
+// character per active column. 1x pixel density, ~20fps, paused when the tab
+// is hidden, a single still frame for reduced motion.
 
-const RAMP = " .:-=+*#%";
-const FRAME_MS = 100;
+const CHARS = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789#$%&*+/<>=?@";
+const FRAME_MS = 50; // ~20fps
+const TRAIL_FADE = 0.09; // how quickly trails fade each frame (lower = longer trails)
+
+const pick = () => CHARS[(Math.random() * CHARS.length) | 0];
 
 export default function AsciiField() {
   const topRef = useRef(null);
@@ -22,61 +26,81 @@ export default function AsciiField() {
     const mono =
       getComputedStyle(document.documentElement).getPropertyValue("--font-geist-mono").trim() || "monospace";
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const strips = [
-      { canvas: topRef.current, flip: false },
-      { canvas: bottomRef.current, flip: true },
-    ].map((s) => ({ ...s, ctx: s.canvas.getContext("2d"), prev: new Uint8Array(0) }));
+    const bands = [topRef.current, bottomRef.current].map((canvas) => ({
+      canvas,
+      ctx: canvas.getContext("2d"),
+      drops: [],
+    }));
 
-    let fs = 12, cw = 10, lh = 18, cols = 0, rows = 0, boost = 1;
+    let W = 0, H = 0, fs = 13, cw = 14, lh = 16, rows = 0;
     let raf = 0;
     let last = 0;
 
+    // A drop: its column, current row (fractional), speed in rows per frame,
+    // and how long to wait before falling again once it leaves the band.
+    const newDrop = (col, fresh) => ({
+      col,
+      y: fresh ? -Math.random() * rows * 2 : -Math.random() * rows,
+      speed: 0.35 + Math.random() * 0.55,
+      prevRow: -1,
+      prevCh: "",
+    });
+
     function resize() {
-      for (const s of strips) {
-        s.canvas.width = s.canvas.clientWidth;
-        s.canvas.height = s.canvas.clientHeight;
+      for (const b of bands) {
+        W = b.canvas.width = b.canvas.clientWidth;
+        H = b.canvas.height = b.canvas.clientHeight;
+        b.ctx.font = `${fs}px ${mono}`;
+        b.ctx.textBaseline = "top";
       }
-      fs = window.innerWidth < 640 ? 10 : 12;
-      // On phones the ASCII is the main visual, so it is a little stronger.
-      boost = window.innerWidth < 1024 ? 1.4 : 1;
-      const ctx = strips[0].ctx;
-      ctx.font = `${fs}px ${mono}`;
-      cw = Math.ceil(ctx.measureText("M").width) + 3;
-      lh = Math.round(fs * 1.5);
-      cols = Math.ceil(strips[0].canvas.width / cw);
-      rows = Math.ceil(strips[0].canvas.height / lh);
-      for (const s of strips) {
-        s.prev = new Uint8Array(cols * rows); // 0 = blank, so the first frame draws everything
-        s.ctx.font = `${fs}px ${mono}`;
-        s.ctx.textBaseline = "top";
+      fs = W < 640 ? 12 : 13;
+      const probe = bands[0].ctx;
+      probe.font = `${fs}px ${mono}`;
+      cw = Math.ceil(probe.measureText("M").width) + 6;
+      lh = Math.round(fs * 1.25);
+      rows = Math.ceil(H / lh);
+      const cols = Math.ceil(W / cw);
+      for (const b of bands) {
+        b.ctx.font = `${fs}px ${mono}`;
+        b.ctx.textBaseline = "top";
+        b.ctx.clearRect(0, 0, W, H);
+        // About 45% of columns carry a drop; the rest stay quiet.
+        b.drops = [];
+        for (let c = 0; c < cols; c++) if (Math.random() < 0.45) b.drops.push(newDrop(c, true));
       }
-      draw(performance.now());
+      if (reduceMotion) for (let i = 0; i < 40; i++) step();
     }
 
-    function draw(now) {
-      const t = now / 1000;
-      for (const { ctx, flip, prev } of strips) {
-        for (let r = 0; r < rows; r++) {
-          // Row strength: 1 at the page edge, fading to 0 toward the middle.
-          const k = 1 - (flip ? rows - 1 - r : r) / rows;
-          const strength = k * k;
-          const rr = flip ? r + 50 : r;
-          ctx.fillStyle = `rgba(62,224,181,${Math.min(0.42, 0.32 * strength * boost).toFixed(3)})`;
-          for (let c = 0; c < cols; c++) {
-            // Three slow waves crossing: a flowing plasma field, 0..1.
-            const v =
-              (Math.sin(c * 0.09 + t * 0.9) +
-                Math.sin(rr * 0.55 - t * 0.7 + c * 0.04) +
-                Math.sin((c + rr * 2) * 0.06 + t * 0.5) +
-                3) /
-              6;
-            const idx = Math.min(RAMP.length - 1, Math.floor(v * strength * 1.6 * boost * RAMP.length));
-            const i = r * cols + c;
-            if (idx === prev[i]) continue;
-            prev[i] = idx;
-            ctx.clearRect(c * cw, r * lh, cw, lh);
-            if (idx > 0) ctx.fillText(RAMP[idx], c * cw, r * lh);
+    function step() {
+      for (const { ctx, drops } of bands) {
+        // Fade everything already drawn a little: this is what makes the trails.
+        ctx.globalCompositeOperation = "destination-out";
+        ctx.fillStyle = `rgba(0,0,0,${TRAIL_FADE})`;
+        ctx.fillRect(0, 0, W, H);
+        ctx.globalCompositeOperation = "source-over";
+
+        for (const d of drops) {
+          d.y += d.speed;
+          const row = Math.floor(d.y);
+          if (row === d.prevRow) continue;
+          const x = d.col * cw;
+          // The previous head settles into the trail colour.
+          if (d.prevRow >= 0 && d.prevRow < rows) {
+            ctx.clearRect(x, d.prevRow * lh, cw, lh);
+            ctx.fillStyle = "rgba(62,224,181,0.32)";
+            ctx.fillText(d.prevCh, x, d.prevRow * lh);
           }
+          if (row >= rows) {
+            Object.assign(d, newDrop(d.col, false));
+            continue;
+          }
+          if (row >= 0) {
+            const ch = pick();
+            ctx.fillStyle = "rgba(220,255,244,0.75)"; // the bright leading character
+            ctx.fillText(ch, x, row * lh);
+            d.prevCh = ch;
+          }
+          d.prevRow = row;
         }
       }
     }
@@ -85,7 +109,7 @@ export default function AsciiField() {
       raf = requestAnimationFrame(frame);
       if (now - last < FRAME_MS) return;
       last = now;
-      draw(now);
+      step();
     }
     const play = () => {
       if (!raf && !document.hidden && !reduceMotion) raf = requestAnimationFrame(frame);
@@ -97,7 +121,7 @@ export default function AsciiField() {
     const onVisibility = () => (document.hidden ? pause() : play());
 
     const ro = new ResizeObserver(resize);
-    ro.observe(strips[0].canvas);
+    ro.observe(bands[0].canvas);
     play();
     document.addEventListener("visibilitychange", onVisibility);
     return () => {
@@ -107,11 +131,20 @@ export default function AsciiField() {
     };
   }, []);
 
-  const strip = "pointer-events-none fixed inset-x-0 -z-10 h-[28vh] w-full lg:h-[20vh]";
+  // Faint overall, and each band fades out toward the middle of the page.
+  const band = "pointer-events-none fixed inset-x-0 -z-10 h-[24vh] w-full opacity-45 lg:h-[22vh]";
   return (
     <>
-      <canvas ref={topRef} aria-hidden="true" className={`${strip} top-0`} />
-      <canvas ref={bottomRef} aria-hidden="true" className={`${strip} bottom-0`} />
+      <canvas
+        ref={topRef}
+        aria-hidden="true"
+        className={`${band} top-0 [mask-image:linear-gradient(to_bottom,#000_30%,transparent)]`}
+      />
+      <canvas
+        ref={bottomRef}
+        aria-hidden="true"
+        className={`${band} bottom-0 [mask-image:linear-gradient(to_top,#000_45%,transparent)]`}
+      />
     </>
   );
 }

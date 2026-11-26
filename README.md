@@ -17,8 +17,10 @@ app/
   globals.css             Tailwind import + colour/font tokens (Simbfi green #008d71, red #e54829)
   icon.svg                favicon (the shield from the logo)
 components/
-  TerminalStack.js        retro terminal windows opening and closing (the hero illustration)
-  AsciiField.js           ASCII texture around the page edges
+  AsciiField.js           matrix-style rain in bands along the top and bottom
+  NotifyForm.js           "Notify me" email sign-up (Formspree)
+  LogoTab.js              the logo on the white tab at the top
+  TerminalStack.js        quiet terminal windows on both sides (wide screens)
   ScrambleText.js         text that scrambles into ASCII on hover (and decrypts the headline on load)
 public/
   logo/chybur-logo-tm.svg logo, shown on the white tab at the top
