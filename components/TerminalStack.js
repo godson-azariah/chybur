@@ -17,33 +17,30 @@ const LH = 1.25; // line height, in em
 
 // Window slots, in characters (x, w) and lines (y, h). `z` is the depth layer:
 // 0 back (dim), 1 middle, 2 front.
+// Fewer, larger windows: the stage is narrower in characters, so the text
+// comes out bigger and stays readable.
 const LAYOUT_WIDE = {
-  cols: 120,
-  rows: 50,
+  cols: 96,
+  rows: 40,
   slots: [
-    { x: 0, y: 2, w: 50, h: 20, z: 0 },
-    { x: 68, y: 0, w: 52, h: 17, z: 0 },
-    { x: 2, y: 30, w: 44, h: 19, z: 0 },
-    { x: 74, y: 31, w: 46, h: 18, z: 0 },
-    { x: 34, y: 7, w: 50, h: 21, z: 1 },
-    { x: 44, y: 26, w: 48, h: 19, z: 1 },
-    { x: 8, y: 16, w: 40, h: 15, z: 2 },
-    { x: 82, y: 14, w: 38, h: 14, z: 2 },
+    { x: 0, y: 1, w: 44, h: 16, z: 0 },
+    { x: 52, y: 0, w: 44, h: 15, z: 0 },
+    { x: 24, y: 8, w: 46, h: 17, z: 1 },
+    { x: 2, y: 23, w: 42, h: 16, z: 1 },
+    { x: 50, y: 21, w: 46, h: 18, z: 2 },
   ],
-  alert: { x: 20, y: 14, w: 80, h: 20 },
+  alert: { x: 14, y: 10, w: 68, h: 20 },
 };
 const LAYOUT_NARROW = {
-  cols: 80,
-  rows: 46,
+  cols: 64,
+  rows: 36,
   slots: [
-    { x: 0, y: 0, w: 46, h: 16, z: 0 },
-    { x: 36, y: 4, w: 44, h: 15, z: 0 },
-    { x: 0, y: 29, w: 44, h: 17, z: 0 },
-    { x: 34, y: 27, w: 46, h: 19, z: 1 },
-    { x: 6, y: 15, w: 48, h: 16, z: 1 },
-    { x: 44, y: 16, w: 36, h: 13, z: 2 },
+    { x: 0, y: 0, w: 40, h: 14, z: 0 },
+    { x: 24, y: 4, w: 40, h: 14, z: 1 },
+    { x: 0, y: 19, w: 38, h: 16, z: 1 },
+    { x: 30, y: 21, w: 34, h: 15, z: 2 },
   ],
-  alert: { x: 2, y: 13, w: 76, h: 20 },
+  alert: { x: 1, y: 8, w: 62, h: 20 },
 };
 
 // ---------------------------------------------------------------------------
@@ -68,63 +65,67 @@ const bar = (p, n, on = "#", off = ".") => {
   return [on.repeat(k), off.repeat(n - k)];
 };
 
-const WORDS = ["auth", "vault", "cipher", "node", "token", "session", "shield", "gate", "hash", "stream", "packet", "kernel", "proc", "buffer", "key", "mesh", "relay", "sig"];
-const word = (n) => WORDS[n % WORDS.length];
-const Word = (n) => word(n)[0].toUpperCase() + word(n).slice(1);
-
-// A pool of pseudo-code lines to scroll through.
-const CODE = Array.from({ length: 96 }, (_, i) => {
-  const h = hash(i * 7 + 1);
-  const a = word(h), b = word(h >>> 5), c = word(h >>> 10), A = Word(h >>> 15), n = 8 + (h % 56), x = hex(h, 4);
-  const t = [
-    `function ${a}${A}(${b}, ${c}) {`,
-    `  const ${a} = await ${b}.${c}(0x${x});`,
-    `  if (!${a}.verify(${b})) return null;`,
-    `  for (let i = 0; i < ${n}; i++) {`,
-    `    ${a}[i] ^= ${b}[i % ${n}];`,
-    `  }`,
-    `  return ${a}.seal();`,
-    `}`,
-    `<div class="${a}-${b}" data-${c}="${x}">`,
-    `  <span id="${a}">${b}</span>`,
-    `</div>`,
-    `import { ${a}, ${b} } from "./${c}";`,
-    `// ${a}: ${b} handshake ok`,
-    `export const ${A} = 0x${x};`,
-    `${a}.on("${b}", (${c}) => ${c}.ack());`,
-  ];
-  return t[i % t.length];
-});
-
-const LOG = [
-  ["OK", "Started {a} service"],
-  ["OK", "Mounted /dev/{a}0"],
-  ["INFO", "{a}: {n} keys loaded"],
-  ["OK", "Reached target {a}.target"],
-  ["WARN", "{a} retry in {n}ms"],
-  ["OK", "{a} -> {b} tunnel up"],
-  ["INFO", "rotating {a} certificate"],
-  ["FAIL", "{a} timeout, rerouting"],
-  ["OK", "{a} integrity verified"],
+// Real-looking content, so it holds up to a technical visitor: plausible
+// Node code, ordinary system logs, everyday processes and packages.
+const CODE = [
+  `import { createHash, randomBytes } from "node:crypto";`,
+  `import { verifySession } from "./auth.js";`,
+  ``,
+  `export async function rotateKeys(store) {`,
+  `  const next = randomBytes(32).toString("hex");`,
+  `  const prev = await store.get("signing-key");`,
+  `  await store.set("signing-key", next, { ttl: 86400 });`,
+  `  await store.set("signing-key:prev", prev, { ttl: 3600 });`,
+  `  return createHash("sha256").update(next).digest("hex");`,
+  `}`,
+  ``,
+  `export function securityHeaders(res) {`,
+  `  res.setHeader("Strict-Transport-Security", "max-age=63072000");`,
+  `  res.setHeader("X-Content-Type-Options", "nosniff");`,
+  `  res.setHeader("Content-Security-Policy", "default-src 'self'");`,
+  `  res.setHeader("Referrer-Policy", "no-referrer");`,
+  `}`,
+  ``,
+  `export async function handler(req, res) {`,
+  `  const session = await verifySession(req.cookies.sid);`,
+  `  if (!session) return res.status(401).end();`,
+  `  securityHeaders(res);`,
+  `  res.json({ ok: true, user: session.userId });`,
+  `}`,
+  ``,
 ];
 
+const LOG = [
+  ["OK", "Started sshd.service"],
+  ["OK", "Reached target network-online.target"],
+  ["INFO", "certbot: certificate renewed"],
+  ["OK", "Started nginx.service"],
+  ["INFO", "auditd: {n} rules loaded"],
+  ["OK", "Started fail2ban.service"],
+  ["INFO", "ufw: firewall policy applied"],
+  ["OK", "Finished backup.service"],
+  ["INFO", "sshd: key exchange curve25519"],
+  ["OK", "Started postgresql.service"],
+];
+
+const PROCS = ["nginx", "sshd", "node", "postgres", "redis", "auditd", "dockerd", "cron", "systemd", "fail2ban"];
+const PACKAGES = ["express", "helmet", "bcrypt", "jsonwebtoken", "zod", "pg", "redis", "undici", "ws", "semver", "dotenv", "cookie"];
+
 const TREE = [
-  "/secure",
-  "├── core",
-  "│   ├── vault.sys",
-  "│   ├── cipher.mod",
-  "│   └── gate.cfg",
-  "├── net",
-  "│   ├── relay.d",
-  "│   ├── mesh.map",
-  "│   └── tunnel.key",
-  "├── audit",
-  "│   ├── session.log",
-  "│   └── access.log",
-  "└── build",
-  "    ├── stage-01.img",
-  "    ├── stage-02.img",
-  "    └── release.sig",
+  "/srv/app",
+  "├── src",
+  "│   ├── auth.js",
+  "│   ├── security.js",
+  "│   └── server.js",
+  "├── config",
+  "│   ├── nginx.conf",
+  "│   └── firewall.rules",
+  "├── certs",
+  "│   ├── fullchain.pem",
+  "│   └── privkey.pem",
+  "└── logs",
+  "    ├── access.log",
+  "    └── audit.log",
 ];
 
 // 5-row block font for the alert banner.
@@ -144,23 +145,23 @@ const BANNER = FONT.S.map((_, r) => Array.from("SECURE", (ch) => FONT[ch][r]).jo
 
 const KINDS = {
   code: {
-    title: (s) => `edit  ${word(s)}/${word(s >> 3)}.js`,
+    title: () => "vim  src/security.js",
     render(τ, cols, rows, s) {
       const speed = 95;
-      const at = Math.floor(τ / speed) + (s % 40);
+      const at = Math.floor(τ / speed) + (s % CODE.length);
       const out = [];
       for (let i = rows - 1; i >= 0; i--) {
         const n = at - i;
         let line = CODE[(n + CODE.length * 8) % CODE.length];
         if (i === 0) line = line.slice(0, Math.floor(((τ % speed) / speed) * line.length) + 1);
-        const no = String(Math.max(0, n) % 1000).padStart(3, " ");
+        const no = String(((n % CODE.length) + CODE.length) % CODE.length + 1).padStart(3, " ");
         out.push(D(no + " ") + T(fit(line, cols - 4)) + (i === 0 ? H("▌") : ""));
       }
       return out;
     },
   },
   hex: {
-    title: () => "hexdump /dev/mem",
+    title: () => "hexdump -C backup.tar.gz",
     render(τ, cols, rows, s) {
       const per = Math.max(4, Math.floor((cols - 9) / 4));
       const at = Math.floor(τ / 120);
@@ -181,25 +182,25 @@ const KINDS = {
     },
   },
   log: {
-    title: () => "journal -f",
+    title: () => "journalctl -f",
     render(τ, cols, rows, s) {
       const at = Math.floor(τ / 140) + s;
       const out = [];
       for (let i = rows - 1; i >= 0; i--) {
-        const n = at - i;
+        const n = Math.max(0, at - i);
         const h = hash(n * 11 + 5);
         const [lvl, msg] = LOG[h % LOG.length];
-        const text = msg.replace("{a}", word(h >>> 4)).replace("{b}", word(h >>> 9)).replace("{n}", String(10 + (h % 900)));
-        const ts = `[${String(n * 0.137 + 3).slice(0, 8).padStart(8, " ")}] `;
+        const text = msg.replace("{n}", String(40 + (h % 200)));
+        const ts = `[${(n * 0.137 + 3).toFixed(3).padStart(8, " ")}] `;
         const tag = `[${pad(lvl, 4)}] `;
-        const tagHtml = lvl === "FAIL" ? R(tag) : lvl === "WARN" ? H(tag) : lvl === "OK" ? T(tag) : D(tag);
+        const tagHtml = lvl === "OK" ? H(tag) : D(tag);
         out.push(D(ts) + tagHtml + T(fit(text, cols - ts.length - tag.length)));
       }
       return out;
     },
   },
   top: {
-    title: () => "top  12 tasks",
+    title: () => "htop",
     render(τ, cols, rows) {
       const w = Math.max(6, cols - 26);
       const out = [D(pad("PID   PROC      CPU", cols))];
@@ -207,14 +208,14 @@ const KINDS = {
         const p = 0.5 + 0.45 * Math.sin(τ / 380 + i * 1.7) * Math.sin(τ / 910 + i);
         const [on, off] = bar(p, w, "|", " ");
         const pct = String(Math.round(p * 100)).padStart(3, " ") + "%";
-        const name = pad(word(i * 3 + 1), 9);
-        out.push(D(String(1200 + i * 37) + "  ") + T(name + " [") + (p > 0.85 ? R(on) : H(on)) + T(off + "]") + D(pct));
+        const name = pad(PROCS[i % PROCS.length], 9);
+        out.push(D(String(1200 + i * 37) + "  ") + T(name + " [") + H(on) + T(off + "]") + D(pct));
       }
       return out;
     },
   },
   tree: {
-    title: () => "tree /secure",
+    title: () => "tree /srv/app",
     render(τ, cols, rows) {
       const shown = Math.min(TREE.length, Math.floor(τ / 160) + 1);
       const start = Math.max(0, shown - rows);
@@ -228,15 +229,15 @@ const KINDS = {
     },
   },
   scan: {
-    title: () => "scan  modules",
+    title: () => "npm audit",
     render(τ, cols, rows, s) {
       const w = Math.max(6, cols - 24);
       const out = [];
       for (let i = 0; i < rows; i++) {
-        const name = `${word(i + s)}_${String(i + 1).padStart(2, "0")}.bin`;
+        const name = PACKAGES[(i + s) % PACKAGES.length];
         const p = Math.max(0, Math.min(1, (τ - i * 260) / (1400 + (hash(i + s) % 1800))));
         const [on, off] = bar(p, w);
-        const st = p >= 1 ? T(" DONE") : p > 0 ? H(String(Math.round(p * 100)).padStart(4, " ") + "%") : D(" WAIT");
+        const st = p >= 1 ? T("   OK") : p > 0 ? H(String(Math.round(p * 100)).padStart(4, " ") + "%") : D(" WAIT");
         out.push(T(pad(name, 15)) + D("[") + H(on) + D(off + "]") + st);
       }
       return out;
@@ -271,19 +272,19 @@ function renderAlert(τ, cols, rows) {
   const flash = τ > 1200 || Math.floor(τ / 160) % 2 === 0;
   for (const line of BANNER) out.push(flash ? H(center(line)) : D(center(line)));
   out.push("");
-  out.push(R(center("!!  PERIMETER EVENT DETECTED  !!")));
+  out.push(H(center(τ > 2600 ? "ALL CHECKS PASSED" : "RUNNING CHECKS")));
   out.push("");
   const p = Math.min(1, τ / 2600);
-  const w = Math.min(40, cols - 22);
+  const w = Math.min(36, cols - 24);
   const [on, off] = bar(p, w, "█", "░");
   const padL = " ".repeat(Math.max(0, (cols - (w + 18)) >> 1));
-  out.push(T(padL + "LOCKDOWN  ") + H(on) + D(off) + H(" " + String(Math.round(p * 100)).padStart(3, " ") + "%"));
+  out.push(T(padL + "HARDENING ") + H(on) + D(off) + H(" " + String(Math.round(p * 100)).padStart(3, " ") + "%"));
   out.push("");
   const checks = [
-    ["ENCRYPTION LAYER", "ARMED"],
+    ["ENCRYPTION", "ENABLED"],
     ["INTEGRITY CHECK", "PASS"],
-    ["ACCESS TOKENS", "ROTATED"],
-    ["PERIMETER", "SEALED"],
+    ["ACCESS KEYS", "ROTATED"],
+    ["FIREWALL", "ACTIVE"],
   ];
   checks.forEach(([k, v], i) => {
     const done = τ > 500 + i * 450;
@@ -292,9 +293,9 @@ function renderAlert(τ, cols, rows) {
   });
   out.push("");
   const sel = Math.floor(τ / 600) % 3;
-  const btns = ["[ CONTINUE ]", "[ DETAILS ]", "[ LOCKDOWN ]"];
+  const btns = ["[ CONTINUE ]", "[ DETAILS ]", "[ CLOSE ]"];
   const btnLine = btns.map((b, i) => (i === sel ? R(b) : T(b))).join("   ");
-  out.push(" ".repeat(Math.max(0, (cols - 43) >> 1)) + btnLine);
+  out.push(" ".repeat(Math.max(0, (cols - 40) >> 1)) + btnLine);
   while (out.length < rows) out.push("");
   return out.slice(0, rows);
 }
@@ -356,7 +357,7 @@ export default function TerminalStack({ className = "" }) {
       w.kind = kind;
       w.seed = (Math.random() * 1000) | 0;
       w.openedAt = now;
-      w.title.textContent = kind === "alert" ? "!! SECURITY CORE  ALERT" : KINDS[kind].title(w.seed);
+      w.title.textContent = kind === "alert" ? "system status" : KINDS[kind].title(w.seed);
       w.state = "live";
       w.el.style.visibility = "visible";
       paint(w, now);

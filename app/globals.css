@@ -16,7 +16,6 @@
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
 
   --animate-rise: rise 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) both;
-  --animate-sweep: sweep 9s linear infinite;
   --animate-drop: drop 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both;
   --animate-drift-a: drift-a 22s ease-in-out infinite alternate;
   --animate-drift-b: drift-b 28s ease-in-out infinite alternate;
@@ -38,16 +37,6 @@
     }
     to {
       transform: none;
-    }
-  }
-
-  /* A scan line sweeping down the background grid. */
-  @keyframes sweep {
-    from {
-      transform: translateY(-10vh);
-    }
-    to {
-      transform: translateY(110vh);
     }
   }
 
@@ -75,23 +64,20 @@
 
 }
 
-/* Background grid: dots every 24px, lines and crosshairs every 120px. */
+/* Background grid: lines and crosshairs every 120px. */
 @utility cyber-grid {
   background-image:
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cpath d='M0 6H13M6.5 0V13' stroke='%233ee0b5' stroke-opacity='.5'/%3E%3C/svg%3E"),
     linear-gradient(rgb(62 224 181 / 0.055) 1px, transparent 1px),
-    linear-gradient(90deg, rgb(62 224 181 / 0.055) 1px, transparent 1px),
-    radial-gradient(circle, rgb(62 224 181 / 0.2) 1px, transparent 1.5px);
+    linear-gradient(90deg, rgb(62 224 181 / 0.055) 1px, transparent 1px);
   background-size:
     120px 120px,
     120px 120px,
-    120px 120px,
-    24px 24px;
+    120px 120px;
   background-position:
     -6px -6px,
     0 0,
-    0 0,
-    -12px -12px;
+    0 0;
 }
 
 /* ---- Terminal stack (components/TerminalStack.js) ---- */
@@ -176,15 +162,16 @@
   text-shadow: 0 0 0.6em rgb(229 72 41 / 0.9);
 }
 
+/* The status window: calm, brighter mint; the selected button is the one red accent. */
 .term-alert {
   z-index: 10;
-  border-color: rgb(229 72 41 / 0.85);
+  border-color: rgb(62 224 181 / 0.9);
   box-shadow:
-    0 0 3em rgb(229 72 41 / 0.3),
-    inset 0 0 3em rgb(229 72 41 / 0.08);
+    0 0 3em rgb(62 224 181 / 0.25),
+    inset 0 0 3em rgb(0 141 113 / 0.12);
 }
 .term-alert .term-bar {
-  background: rgb(229 72 41 / 0.8);
+  background: rgb(0 141 113 / 0.85);
 }
 
 @layer base {

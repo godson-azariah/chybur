@@ -17,11 +17,11 @@ const geistMono = Geist_Mono({
 export const metadata = {
   title: `${site.name} | Coming soon`,
   description: site.description,
-  metadataBase: new URL(`https://${site.domain}`),
+  ...(site.url && { metadataBase: new URL(site.url) }),
   openGraph: {
     title: `${site.name} | Coming soon`,
     description: site.description,
-    url: "/",
+    ...(site.url && { url: "/" }),
     siteName: site.name,
     type: "website",
   },

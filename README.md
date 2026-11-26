@@ -15,17 +15,18 @@ app/
   layout.js               fonts, metadata
   page.js                 the coming soon page (intro timing lives here)
   globals.css             Tailwind import + colour/font tokens (Simbfi green #008d71, red #e54829)
-  icon.svg                favicon
+  icon.svg                favicon (the shield from the logo)
 components/
   TerminalStack.js        retro terminal windows opening and closing (the hero illustration)
   AsciiField.js           ASCII texture around the page edges
   ScrambleText.js         text that scrambles into ASCII on hover (and decrypts the headline on load)
 public/
-  logo/chybur-logo-tm.svg logo, shown on a white plate in the header
+  logo/chybur-logo-tm.svg logo, shown on the white tab at the top
 lib/
-  site.js                 name, domain, description
+  site.js                 name, description, site URL, contact email
 ```
 
 ## Before launch
 
-- Set `domain` in `lib/site.js`, and check `name` matches the logo (Chybur vs Chyber).
+- Set the `NEXT_PUBLIC_SITE_URL` environment variable to the live address (e.g. `https://chybur.com`) on your host, so link previews use it.
+- Optional: fill in `contactEmail` in `lib/site.js` to show a "Get in touch" link.

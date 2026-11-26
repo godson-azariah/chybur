@@ -27,7 +27,7 @@ export default function AsciiField() {
       { canvas: bottomRef.current, flip: true },
     ].map((s) => ({ ...s, ctx: s.canvas.getContext("2d"), prev: new Uint8Array(0) }));
 
-    let fs = 12, cw = 10, lh = 18, cols = 0, rows = 0;
+    let fs = 12, cw = 10, lh = 18, cols = 0, rows = 0, boost = 1;
     let raf = 0;
     let last = 0;
 
@@ -37,6 +37,8 @@ export default function AsciiField() {
         s.canvas.height = s.canvas.clientHeight;
       }
       fs = window.innerWidth < 640 ? 10 : 12;
+      // On phones the ASCII is the main visual, so it is a little stronger.
+      boost = window.innerWidth < 1024 ? 1.4 : 1;
       const ctx = strips[0].ctx;
       ctx.font = `${fs}px ${mono}`;
       cw = Math.ceil(ctx.measureText("M").width) + 3;
@@ -59,7 +61,7 @@ export default function AsciiField() {
           const k = 1 - (flip ? rows - 1 - r : r) / rows;
           const strength = k * k;
           const rr = flip ? r + 50 : r;
-          ctx.fillStyle = `rgba(62,224,181,${(0.32 * strength).toFixed(3)})`;
+          ctx.fillStyle = `rgba(62,224,181,${Math.min(0.42, 0.32 * strength * boost).toFixed(3)})`;
           for (let c = 0; c < cols; c++) {
             // Three slow waves crossing: a flowing plasma field, 0..1.
             const v =
@@ -68,7 +70,7 @@ export default function AsciiField() {
                 Math.sin((c + rr * 2) * 0.06 + t * 0.5) +
                 3) /
               6;
-            const idx = Math.min(RAMP.length - 1, Math.floor(v * strength * 1.6 * RAMP.length));
+            const idx = Math.min(RAMP.length - 1, Math.floor(v * strength * 1.6 * boost * RAMP.length));
             const i = r * cols + c;
             if (idx === prev[i]) continue;
             prev[i] = idx;
@@ -105,7 +107,7 @@ export default function AsciiField() {
     };
   }, []);
 
-  const strip = "pointer-events-none fixed inset-x-0 -z-10 h-[20vh] w-full";
+  const strip = "pointer-events-none fixed inset-x-0 -z-10 h-[28vh] w-full lg:h-[20vh]";
   return (
     <>
       <canvas ref={topRef} aria-hidden="true" className={`${strip} top-0`} />
