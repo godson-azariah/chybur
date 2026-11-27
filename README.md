@@ -19,11 +19,11 @@ app/
 components/
   AsciiField.js           matrix-style rain in bands along the top and bottom
   NotifyForm.js           "Notify me" email sign-up (Formspree)
-  LogoTab.js              the logo on the white tab at the top
+  LogoTab.js              the logo, centred at the top
   TerminalStack.js        quiet terminal windows on both sides (wide screens)
   ScrambleText.js         text that scrambles into ASCII on hover (and decrypts the headline on load)
 public/
-  logo/chybur-logo-tm.svg logo, shown on the white tab at the top
+  logo/chybur-logo.png    the logo used on the page (transparent cut-out of 1st-updated-logo.jfif)
 lib/
   site.js                 name, description, site URL, contact email
 ```
