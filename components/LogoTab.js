@@ -9,7 +9,7 @@ export default function LogoTab() {
     <header className="animate-rise absolute inset-x-0 top-0 z-20 flex justify-center pt-6 sm:pt-8">
       <div aria-hidden="true" className="pointer-events-none absolute top-0 left-1/2 -z-[1] h-36 w-[30rem] max-w-full -translate-x-1/2 bg-[radial-gradient(closest-side,rgba(3,8,7,0.95),rgba(3,8,7,0.6)_60%,transparent)]" />
       <Image
-        src="/logo/chybur-logo.png"
+        src="/logo/chybur-logo-tm.svg"
         alt={site.name}
         // Display size (48px tall at most); Next.js serves 1x/2x versions from this.
         width={168}

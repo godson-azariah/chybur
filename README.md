@@ -23,7 +23,7 @@ components/
   TerminalStack.js        quiet terminal windows on both sides (wide screens)
   ScrambleText.js         text that scrambles into ASCII on hover (and decrypts the headline on load)
 public/
-  logo/chybur-logo.png    the logo used on the page (transparent cut-out of 1st-updated-logo.jfif)
+  logo/chybur-logo-tm.svg the logo used on the page
 lib/
   site.js                 name, description, site URL, contact email
 ```
