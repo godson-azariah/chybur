@@ -446,8 +446,8 @@ function FloatCard({ className, delay, hidden, children }) {
 function Waves() {
   return (
     <svg aria-hidden="true" viewBox="0 0 1440 120" preserveAspectRatio="none" className="absolute inset-x-0 top-0 -z-10 h-24 w-full sm:h-28">
-      <path d="M0 0 H1440 V46 C1260 88 1080 30 900 54 S540 96 360 62 S90 40 0 70 Z" fill="#0b2216" />
-      <path d="M0 0 H1440 V22 C1200 62 1020 10 840 34 S480 70 300 40 S80 20 0 44 Z" fill="#11301f" />
+      <path d="M0 0 H1440 V46 C1260 88 1080 30 900 54 S540 96 360 62 S90 40 0 70 Z" fill="#112e1e" />
+      <path d="M0 0 H1440 V22 C1200 62 1020 10 840 34 S480 70 300 40 S80 20 0 44 Z" fill="#173825" />
     </svg>
   );
 }

@@ -7,8 +7,8 @@
      text colour. Solid colours only: no gradients. */
   /* Dark surfaces are near-black with only a hint of the brand green, the way
      premium dark themes work: the colour reads as depth, not as paint. */
-  --color-forest: #06160d; /* hero and chat band */
-  --color-forest-soft: #0c2216; /* raised surfaces on the dark: hero cards, disc */
+  --color-forest: #0c2618; /* hero and chat band: deep green, not black */
+  --color-forest-soft: #133222; /* raised surfaces on the dark: hero cards, disc */
   --color-green: #0b6e1a; /* logo green: small accents only */
   --color-leaf: #86d49a; /* muted mint: highlight text and rings on the dark */
   --color-mist-text: #a9b8b0; /* body text on the dark (green-grey, not white) */
