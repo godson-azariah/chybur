@@ -32,7 +32,7 @@ export default function HomePage() {
               <FloatCard className="top-2 left-[calc(100%+104px)] max-lg:hidden" delay="0s" hidden>
                 <ScoreCard />
               </FloatCard>
-              <p className="animate-rise text-lg font-semibold text-red-bright" style={{ animationDelay: "80ms" }}>
+              <p className="animate-rise text-lg font-semibold text-leaf" style={{ animationDelay: "80ms" }}>
                 {hero.label}
               </p>
               <h1
@@ -46,7 +46,7 @@ export default function HomePage() {
                 ))}
                 <span className="block text-leaf xl:whitespace-nowrap">{keep(hero.titleHighlight)}</span>
               </h1>
-              <p className="animate-rise mx-auto mt-7 max-w-xl text-[1.08rem] leading-relaxed text-mist-text lg:mx-0" style={{ animationDelay: "260ms" }}>
+              <p className="animate-rise mx-auto mt-7 max-w-xl text-[1.08rem] leading-relaxed text-white lg:mx-0" style={{ animationDelay: "260ms" }}>
                 {keep(hero.body)}
               </p>
             </div>
@@ -106,7 +106,7 @@ export default function HomePage() {
               <p className="mx-auto mt-5 max-w-lg text-lg leading-relaxed text-mist-text lg:mx-0">{keep(cta.body)}</p>
               <Link
                 href={cta.href}
-                className="mt-8 inline-flex items-center gap-2 rounded-full bg-red px-7 py-3.5 font-medium text-white transition-colors hover:bg-red-deep"
+                className="mt-8 inline-flex items-center gap-2 rounded-full bg-green px-7 py-3.5 font-medium text-white shadow-[0_10px_24px_-10px_rgba(0,0,0,0.5)] ring-1 ring-white/15 transition-colors hover:bg-green-deep"
               >
                 {cta.button}
                 <Icon name="chevronRight" className="size-4" />

@@ -14,10 +14,10 @@
   --color-mist-text: #a9b8b0; /* body text on the dark (green-grey, not white) */
   --color-pine: #0f3a25; /* solid service cards: the brand green, deep but still green */
   --color-red: #d0121b; /* icons, buttons, labels: the ~10% accent */
-  --color-red-deep: #a80d15; /* button hover */
+  --color-red-deep: #a80d15; /* red hover */
+  --color-green-deep: #085514; /* green button hover */
   --color-red-bright: #f4434c; /* the logo red, lifted to stay readable on the dark hero */
   --color-navy: #0a2463; /* logo navy: supporting details */
-
   /* Light sections: warm neutrals with a faint green undertone */
   --color-ink: #101b16; /* text */
   --color-muted: #56635d; /* secondary text */

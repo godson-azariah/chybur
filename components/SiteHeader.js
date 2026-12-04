@@ -13,7 +13,7 @@ export default function SiteHeader() {
         </Link>
         <Link
           href={site.contact.href}
-          className="inline-flex rounded-full bg-red px-5 py-2 text-[0.92rem] font-medium text-white shadow-[0_6px_16px_-6px_rgba(208,18,27,0.6)] transition-colors hover:bg-red-deep sm:px-6 sm:py-2.5 sm:text-[0.95rem]"
+          className="inline-flex rounded-full bg-green px-5 py-2 text-[0.92rem] font-medium text-white shadow-[0_6px_16px_-6px_rgba(11,110,26,0.6)] transition-colors hover:bg-green-deep sm:px-6 sm:py-2.5 sm:text-[0.95rem]"
         >
           {site.contact.label}
         </Link>
