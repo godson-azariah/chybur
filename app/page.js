@@ -24,7 +24,14 @@ export default function HomePage() {
           <div aria-hidden="true" className="circuit-dark-lg fade-left absolute inset-0 -z-10 opacity-50" />
           <AsciiField />
           <div className="relative mx-auto grid w-full max-w-7xl flex-1 items-center gap-10 px-5 pt-14 pb-16 sm:px-8 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] lg:pt-16 lg:pb-24">
-            <div className="text-center lg:text-left">
+            <div className="relative text-center lg:text-left">
+              {/* Desktop score card, anchored to this column so its top always
+                  lines up with the label: top-2 = the 8px float lift, so at its
+                  highest it meets the label's top and never rises past it.
+                  Left: across the 40px column gap, 64px into the visual. */}
+              <FloatCard className="top-2 left-[calc(100%+104px)] max-lg:hidden" delay="0s" hidden>
+                <ScoreCard />
+              </FloatCard>
               <p className="animate-rise text-lg font-semibold text-red-bright" style={{ animationDelay: "80ms" }}>
                 {hero.label}
               </p>
@@ -220,8 +227,8 @@ function ImpactCard({ icon, label, title, body, accent = "red" }) {
   return (
     <article className={`${CARD} relative isolate overflow-hidden rounded-[28px] bg-white p-8 text-center shadow-[0_30px_60px_-30px_rgba(16,60,35,0.28)] md:text-left`}>
       {/* soft rings and blob in the card's colour, top right */}
-      <span aria-hidden="true" className={`absolute -top-20 -right-20 -z-10 size-60 rounded-full border-[22px] ${c.ring}`} />
-      <span aria-hidden="true" className={`absolute -top-8 -right-8 -z-10 size-36 rounded-full ${c.soft}`} />
+      <span aria-hidden="true" className={`absolute -top-20 -right-26 -z-10 size-60 rounded-full border-[22px] ${c.ring}`} />
+      <span aria-hidden="true" className={`absolute -top-10 -right-14 -z-10 size-36 rounded-full ${c.soft}`} />
 
       <div className="flex items-center gap-4 max-md:justify-center">
         <span className={`flex size-12 shrink-0 items-center justify-center rounded-2xl ${c.bg} text-white ${c.glow}`}>
@@ -365,21 +372,16 @@ function HeroVisual() {
         className="absolute bottom-0 left-1/2 h-auto w-[108%] max-w-none -translate-x-1/2 sm:w-[110%] lg:w-[118%] xl:h-[66%] xl:w-auto 2xl:h-[80%]"
       />
 
-      {/* Security score with a small bar chart */}
-      <FloatCard className="top-0 right-0 lg:right-auto lg:left-1/2 lg:-translate-x-1/2" delay="0s">
-        <p className="text-xs font-medium text-muted">Security score</p>
-        <div className="mt-1 flex items-end gap-4">
-          <p className="text-[1.6rem] leading-none font-semibold tracking-tight text-ink">98%</p>
-          <svg viewBox="0 0 54 26" className="h-[26px] w-[54px]">
-            {[8, 12, 10, 16, 20, 26].map((h, i) => (
-              <rect key={i} x={i * 9} y={26 - h} width="6" height={h} rx="1.5" fill="var(--color-green)" opacity={0.35 + i * 0.13} />
-            ))}
-          </svg>
-        </div>
+      {/* Security score, on phones and tablets (desktop: in the hero's text column) */}
+      <FloatCard className="top-0 right-0 lg:hidden" delay="0s">
+        <ScoreCard />
       </FloatCard>
 
-      {/* Threats blocked: one row, the same size as the incident card */}
-      <FloatCard className="top-[410px] -left-[186px] max-lg:hidden" delay="1.4s">
+      {/* Threats blocked and incident resolved share one top line. From 2xl,
+          where the people are drawn larger, both rise to 360px, and on wide
+          screens (105rem = 1680px; rem so it sorts after 2xl) the incident card
+          mirrors the threats card, 186px out. */}
+      <FloatCard className="top-[410px] -left-[186px] max-lg:hidden 2xl:top-[360px]" delay="1.4s">
         <div className="flex items-center gap-3">
           <IconSquare name="shield" className="size-10" />
           <div>
@@ -389,8 +391,10 @@ function HeroVisual() {
         </div>
       </FloatCard>
 
-      {/* A resolved service desk ticket */}
-      <FloatCard className="right-0 bottom-6 max-sm:hidden sm:bottom-10 lg:top-[410px] lg:bottom-auto lg:-right-4 2xl:-right-28" delay="0.7s">
+      <FloatCard
+        className="right-0 bottom-6 max-sm:hidden sm:bottom-10 lg:top-[410px] lg:bottom-auto lg:-right-4 2xl:top-[360px] 2xl:-right-28 min-[105rem]:-right-[186px]"
+        delay="0.7s"
+      >
         <div className="flex items-center gap-3">
           <IconSquare name="circleCheck" className="size-10" />
           <div>
@@ -403,10 +407,29 @@ function HeroVisual() {
   );
 }
 
-// White floating dashboard card that drifts gently.
-function FloatCard({ className, delay, children }) {
+// Security score with a small bar chart.
+function ScoreCard() {
+  return (
+    <>
+      <p className="text-xs font-medium text-muted">Security score</p>
+      <div className="mt-1 flex items-end gap-4">
+        <p className="text-[1.6rem] leading-none font-semibold tracking-tight text-ink">98%</p>
+        <svg viewBox="0 0 54 26" className="h-[26px] w-[54px]">
+          {[8, 12, 10, 16, 20, 26].map((h, i) => (
+            <rect key={i} x={i * 9} y={26 - h} width="6" height={h} rx="1.5" fill="var(--color-green)" opacity={0.35 + i * 0.13} />
+          ))}
+        </svg>
+      </div>
+    </>
+  );
+}
+
+// White floating dashboard card that drifts gently. `hidden` hides it from
+// screen readers (decoration), for cards placed outside the aria-hidden visual.
+function FloatCard({ className, delay, hidden, children }) {
   return (
     <div
+      aria-hidden={hidden || undefined}
       className={`absolute z-10 animate-float rounded-2xl bg-white p-4 shadow-[0_24px_48px_-18px_rgba(0,0,0,0.55)] ${className}`}
       style={{ animationDelay: delay }}
     >
