@@ -45,13 +45,6 @@ export default function HomePage() {
             </div>
             <HeroVisual />
           </div>
-          <a
-            href="#about"
-            aria-label="Scroll to the next section"
-            className="absolute bottom-6 left-1/2 hidden size-11 -translate-x-1/2 items-center justify-center rounded-full border border-white/20 text-white/70 transition-colors hover:border-white/50 hover:text-white xl:flex"
-          >
-            <Icon name="chevronDown" className="size-5" />
-          </a>
         </section>
 
         {/* ---- Intro (tint) ---- */}
@@ -373,7 +366,7 @@ function HeroVisual() {
       />
 
       {/* Security score with a small bar chart */}
-      <FloatCard className="top-0 right-0" delay="0s">
+      <FloatCard className="top-0 right-0 lg:right-auto lg:left-1/2 lg:-translate-x-1/2" delay="0s">
         <p className="text-xs font-medium text-muted">Security score</p>
         <div className="mt-1 flex items-end gap-4">
           <p className="text-[1.6rem] leading-none font-semibold tracking-tight text-ink">98%</p>
@@ -385,22 +378,19 @@ function HeroVisual() {
         </div>
       </FloatCard>
 
-      {/* Threats blocked with a trend line */}
-      <FloatCard className="-top-10 left-0 max-lg:hidden" delay="1.4s">
+      {/* Threats blocked: one row, the same size as the incident card */}
+      <FloatCard className="top-[410px] -left-[186px] max-lg:hidden" delay="1.4s">
         <div className="flex items-center gap-3">
           <IconSquare name="shield" className="size-10" />
           <div>
-            <p className="text-[1.15rem] leading-none font-semibold text-ink">1,284</p>
-            <p className="mt-1 text-xs text-muted">Threats blocked this month</p>
+            <p className="text-sm font-semibold text-ink">1,284 threats blocked</p>
+            <p className="mt-0.5 text-xs text-muted">This month</p>
           </div>
         </div>
-        <svg viewBox="0 0 150 30" className="mt-3 h-[30px] w-full">
-          <path d="M0 26 L18 22 L34 24 L52 16 L70 18 L88 10 L106 13 L124 6 L150 3" fill="none" stroke="var(--color-green)" strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" />
-        </svg>
       </FloatCard>
 
       {/* A resolved service desk ticket */}
-      <FloatCard className="right-0 bottom-6 max-sm:hidden sm:bottom-10" delay="0.7s">
+      <FloatCard className="right-0 bottom-6 max-sm:hidden sm:bottom-10 lg:top-[410px] lg:bottom-auto lg:-right-4 2xl:-right-28" delay="0.7s">
         <div className="flex items-center gap-3">
           <IconSquare name="circleCheck" className="size-10" />
           <div>
