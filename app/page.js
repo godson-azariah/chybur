@@ -1,84 +1,453 @@
+import Image from "next/image";
+import Link from "next/link";
 import AsciiField from "@/components/AsciiField";
-import LogoTab from "@/components/LogoTab";
-import NotifyForm from "@/components/NotifyForm";
-import TerminalStack from "@/components/TerminalStack";
-import ScrambleText from "@/components/ScrambleText";
+import Icon from "@/components/Icon";
+import SiteFooter from "@/components/SiteFooter";
+import SiteHeader from "@/components/SiteHeader";
 import { site } from "@/lib/site";
+import { keep } from "@/lib/text";
 
-// Intro timing, in ms.
-const HEADLINE_DELAY = 500;
+// Home page, laid out like the reference sites (simbfi.com, ignitho.com).
+// Solid colours only, each with one job: near-black green for the dark bands,
+// deep green for the service cards, red for icons, buttons and labels, ink for
+// text. White and one tint alternate, with a soft circuit texture that fades
+// out behind the text. `keep` stops any line ending on a lone word.
 
-// Side stacks: modest width, and never taller than the screen (a stack is
-// 1.91x as tall as it is wide).
-const SIDE = "w-[min(19vw,380px,calc(70dvh/1.91))]";
-
-export default function ComingSoonPage() {
+export default function HomePage() {
+  const { hero, intro, services, impact, trusted, why, cta } = site;
   return (
-    <div className="relative isolate min-h-dvh overflow-hidden">
-      <Backdrop />
-      <AsciiField />
-
-      {/* Quiet terminal stacks on both sides: a design detail, not a feature.
-          Wide screens only. */}
-      <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 left-[2vw] -z-[5] hidden items-center xl:flex">
-        <TerminalStack className={`${SIDE} term-fade-l`} />
-      </div>
-      <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 right-[2vw] -z-[5] hidden items-center xl:flex">
-        <TerminalStack mirror delay={1200} className={`${SIDE} term-fade-r`} />
-      </div>
-
-      <LogoTab />
-
-      <main className="relative mx-auto flex min-h-dvh max-w-2xl flex-col items-center justify-center px-6 pt-28 pb-16 text-center">
-        {/* A soft green glow behind the headline gives the centre some depth. */}
-        <div aria-hidden="true" className="pointer-events-none absolute top-1/2 left-1/2 -z-[1] h-[34rem] w-[min(60rem,120vw)] -translate-x-1/2 -translate-y-[58%] bg-[radial-gradient(closest-side,rgba(0,141,113,0.22),transparent)]" />
-
-        <p className="animate-rise font-mono text-[0.65rem] tracking-[0.18em] whitespace-nowrap text-mint uppercase sm:text-xs sm:tracking-[0.28em]" style={{ animationDelay: "200ms" }}>
-          {site.services.join("  ·  ")}
-        </p>
-
-        <ScrambleText
-          as="h1"
-          text="Coming soon"
-          intro
-          introDelay={HEADLINE_DELAY}
-          introDuration={1100}
-          radius={150}
-          className="mt-6 text-[clamp(3.25rem,10vw,7.5rem)] leading-[0.95] font-medium tracking-[-0.045em] whitespace-nowrap text-frost"
-        />
-
-        <p className="animate-rise mt-6 text-[clamp(1.25rem,2.2vw,1.75rem)] leading-snug font-normal tracking-[-0.01em] text-frost/90" style={{ animationDelay: "1100ms" }}>
-          Operate with confidence
-        </p>
-
-        <p className="animate-rise mt-4 max-w-lg text-base leading-relaxed text-balance text-haze" style={{ animationDelay: "1250ms" }}>
-          Chybur brings cybersecurity and IT service management together, helping businesses reduce risk, strengthen their infrastructure and simplify IT operations.
-        </p>
-
-        <NotifyForm endpoint={site.notifyEndpoint} className="animate-rise mt-10" style={{ animationDelay: "1400ms" }} />
-
-        {site.contactEmail && (
+    <>
+      <SiteHeader />
+      <main>
+        {/* ---- Hero (dark) ---- */}
+        <section className="relative isolate flex flex-col overflow-hidden bg-forest text-white lg:min-h-[690px]">
+          <div aria-hidden="true" className="circuit-dark-lg fade-left absolute inset-0 -z-10 opacity-50" />
+          <AsciiField />
+          <div className="relative mx-auto grid w-full max-w-7xl flex-1 items-center gap-10 px-5 pt-14 pb-16 sm:px-8 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] lg:pt-16 lg:pb-24">
+            <div className="text-center lg:text-left">
+              <p className="animate-rise text-lg font-semibold text-red-bright" style={{ animationDelay: "80ms" }}>
+                {hero.label}
+              </p>
+              <h1
+                className="animate-rise mt-4 text-[clamp(1.9rem,3.8vw,3.15rem)] leading-[1.12] font-semibold tracking-[-0.025em]"
+                style={{ animationDelay: "160ms" }}
+              >
+                {hero.titleLines.map((line) => (
+                  <span key={line} className="block">
+                    {keep(line)}{" "}
+                  </span>
+                ))}
+                <span className="block text-leaf xl:whitespace-nowrap">{keep(hero.titleHighlight)}</span>
+              </h1>
+              <p className="animate-rise mx-auto mt-7 max-w-xl text-[1.08rem] leading-relaxed text-mist-text lg:mx-0" style={{ animationDelay: "260ms" }}>
+                {keep(hero.body)}
+              </p>
+            </div>
+            <HeroVisual />
+          </div>
           <a
-            href={`mailto:${site.contactEmail}`}
-            className="mt-4 inline-flex items-center gap-2 font-mono text-sm text-mint underline-offset-4 hover:underline"
+            href="#about"
+            aria-label="Scroll to the next section"
+            className="absolute bottom-6 left-1/2 hidden size-11 -translate-x-1/2 items-center justify-center rounded-full border border-white/20 text-white/70 transition-colors hover:border-white/50 hover:text-white xl:flex"
           >
-            Get in touch <span aria-hidden="true">&rarr;</span>
+            <Icon name="chevronDown" className="size-5" />
           </a>
-        )}
+        </section>
+
+        {/* ---- Intro (tint) ---- */}
+        <TintSection id="about">
+          <SectionHeading title={intro.title} subtitle={intro.body} wide />
+          <Formula {...intro.formula} />
+        </TintSection>
+
+        {/* ---- Our Services (white) ---- */}
+        <WhiteSection id="services">
+          <SectionHeading title={services.title} subtitle={services.subtitle} />
+          <div className="reveal mx-auto mt-14 grid max-w-5xl auto-rows-fr gap-8 md:grid-cols-2">
+            {services.items.map((s) => (
+              <ServiceCard key={s.title} {...s} />
+            ))}
+          </div>
+        </WhiteSection>
+
+        {/* ---- The Impact You Can Expect (tint) ---- */}
+        <TintSection>
+          <SectionHeading title={impact.title} subtitle={impact.subtitle} />
+          <div className="reveal mt-14 grid auto-rows-fr gap-6 md:grid-cols-3">
+            {impact.items.map((i) => (
+              <ImpactCard key={i.title} {...i} />
+            ))}
+          </div>
+        </TintSection>
+
+        {/* ---- Trusted by Businesses (white) ---- */}
+        <WhiteSection>
+          <SectionHeading title={trusted.title} subtitle={trusted.subtitle} />
+          <LogoMarquee logos={trusted.logos} />
+        </WhiteSection>
+
+        {/* ---- Why Chybur (tint) ---- */}
+        <TintSection>
+          <SectionHeading title={why.title} subtitle={why.subtitle} />
+          <div className="reveal mt-14 grid auto-rows-fr gap-6 sm:grid-cols-2 xl:grid-cols-4">
+            {why.items.map((w) => (
+              <WhyCard key={w.title} {...w} />
+            ))}
+          </div>
+        </TintSection>
+
+        {/* ---- Fancy a Chat? (navy band, waves, world map) ---- */}
+        <section id="contact" className="relative isolate overflow-hidden bg-forest text-white">
+          <div aria-hidden="true" className="circuit-dark fade-left absolute inset-0 -z-10 opacity-40" />
+          <Waves />
+          <div className="relative mx-auto grid max-w-7xl items-center gap-12 px-5 pt-28 pb-20 sm:px-8 sm:pt-32 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:pb-24">
+            <div className="text-center lg:text-left">
+              <h2 className="text-[2.5rem] leading-tight font-semibold tracking-[-0.02em] sm:text-5xl">{cta.title}</h2>
+              <p className="mx-auto mt-5 max-w-lg text-lg leading-relaxed text-mist-text lg:mx-0">{keep(cta.body)}</p>
+              <Link
+                href={cta.href}
+                className="mt-8 inline-flex items-center gap-2 rounded-full bg-red px-7 py-3.5 font-medium text-white transition-colors hover:bg-red-deep"
+              >
+                {cta.button}
+                <Icon name="chevronRight" className="size-4" />
+              </Link>
+            </div>
+            <WorldMap />
+          </div>
+        </section>
       </main>
+      <SiteFooter />
+    </>
+  );
+}
+
+// ---------------------------------------------------------------------------
+
+// A tinted section with the circuit texture, faded out behind the text.
+function TintSection({ id, children }) {
+  return (
+    <section id={id} className="relative isolate bg-tint">
+      <div aria-hidden="true" className="circuit fade-center absolute inset-0 -z-10" />
+      <div className="mx-auto max-w-7xl px-5 py-20 sm:px-8 sm:py-24">{children}</div>
+    </section>
+  );
+}
+
+// A white section with the same circuit texture, fainter than on the tint.
+function WhiteSection({ id, children }) {
+  return (
+    <section id={id} className="relative isolate bg-white">
+      <div aria-hidden="true" className="circuit fade-center absolute inset-0 -z-10 opacity-60" />
+      <div className="mx-auto max-w-7xl px-5 py-20 sm:px-8 sm:py-24">{children}</div>
+    </section>
+  );
+}
+
+// Client logos in an endless marquee. Each logo is sized by its artwork's
+// shape so they all carry the same visual weight (equal area). The list is
+// rendered twice so the loop is seamless; it pauses on hover.
+function LogoMarquee({ logos }) {
+  const AREA = 38 * 38 * 3.6; // the area of a typical 38px-tall wordmark
+  const sized = logos.map((l) => {
+    const h = Math.round(Math.sqrt(AREA / l.aspect));
+    return { ...l, h, w: Math.round(h * l.aspect) };
+  });
+  return (
+    <div className="reveal relative mt-14 overflow-hidden [mask-image:linear-gradient(to_right,transparent,#000_10%,#000_90%,transparent)]">
+      <ul className="flex w-max animate-marquee items-center hover:[animation-play-state:paused]">
+        {[...sized, ...sized].map((l, i) => (
+          <li key={i} aria-hidden={i >= sized.length} className="flex h-20 shrink-0 items-center px-10 sm:px-12">
+            <Image src={l.src} alt={i < sized.length ? l.name : ""} width={l.w} height={l.h} loading="lazy" style={{ height: l.h, width: l.w }} />
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }
 
-// Page texture: two soft colour fields drifting slowly (green and navy) and a
-// fine, faint grid that fades out behind the centred text and toward the
-// screen edges. Only transforms animate.
-function Backdrop() {
+// Centred section heading: every section uses the same size.
+// `wide` lets a long heading run on one line on large screens.
+function SectionHeading({ title, subtitle, wide = false }) {
   return (
-    <div aria-hidden="true" className="pointer-events-none fixed inset-0 -z-10 overflow-hidden">
-      <div className="absolute top-[5%] right-[5%] h-[40vmax] w-[40vmax] animate-drift-a rounded-full bg-[radial-gradient(closest-side,rgba(0,141,113,0.3),transparent)]" />
-      <div className="absolute bottom-0 left-0 h-[38vmax] w-[38vmax] animate-drift-b rounded-full bg-[radial-gradient(closest-side,rgba(9,65,140,0.36),transparent)]" />
-      <div className="cyber-grid absolute inset-0 [mask-image:radial-gradient(ellipse_75%_75%_at_50%_50%,rgba(0,0,0,0.15)_20%,#000_55%,transparent_100%)]" />
+    <div className={`reveal mx-auto text-center ${wide ? "max-w-none" : "max-w-3xl"}`}>
+      <h2 className={`text-3xl font-semibold tracking-[-0.02em] text-ink sm:text-[2.6rem] sm:leading-tight ${wide ? "xl:whitespace-nowrap" : ""}`}>
+        {keep(title)}
+      </h2>
+      {subtitle && <p className="mx-auto mt-5 max-w-3xl text-lg leading-relaxed text-muted">{keep(subtitle)}</p>}
+    </div>
+  );
+}
+
+// Red icon square: the icon style used on the light cards.
+function IconSquare({ name, className = "" }) {
+  return (
+    <span className={`flex size-12 shrink-0 items-center justify-center rounded-xl bg-red text-white ${className}`}>
+      <Icon name={name} className="size-[1.35rem]" />
+    </span>
+  );
+}
+
+// Shared card finish: rounded, soft shadow, a gentle lift on hover.
+const CARD = "rounded-3xl transition duration-300 hover:-translate-y-1";
+const LIGHT_CARD = `${CARD} bg-white shadow-[0_14px_34px_-20px_rgba(16,27,22,0.28)] hover:shadow-[0_24px_48px_-20px_rgba(16,27,22,0.32)]`;
+
+// Service card, as on simbfi.com: a solid brand-colour card, the title on the
+// left and the icon in a see-through square on the right of the same line, a divider, white text. A faint
+// circuit texture sits in the corner.
+function ServiceCard({ icon, title, body }) {
+  return (
+    <article
+      className={`${CARD} relative isolate overflow-hidden bg-pine p-8 text-white shadow-[0_24px_48px_-24px_rgba(6,22,13,0.6)] sm:p-10`}
+    >
+      <div aria-hidden="true" className="circuit-dark absolute inset-0 -z-10 [mask-image:radial-gradient(circle_at_100%_100%,#000,transparent_65%)]" />
+      <div className="flex items-center justify-between gap-6">
+        <h3 className="text-xl font-semibold tracking-[-0.01em] sm:text-2xl">{keep(title, 20)}</h3>
+        <span className="flex size-12 shrink-0 items-center justify-center rounded-xl border border-white/20 bg-white/10">
+          <Icon name={icon} className="size-[1.35rem]" />
+        </span>
+      </div>
+      <div className="mt-6 h-px bg-white/15" />
+      <p className="mt-6 text-[1.05rem] leading-relaxed text-white/80">{keep(body)}</p>
+    </article>
+  );
+}
+
+// Impact card, as on simbfi.com, with one colour per card (navy, red, green)
+// so the row is not all red: the icon tile and the label share the first
+// line, soft rings in the card's colour sit in the top corner, then a divider,
+// the title and the text. Centred on phones, left-aligned from md up.
+const ACCENTS = {
+  navy: { text: "text-navy", bg: "bg-navy", soft: "bg-navy/[0.06]", ring: "border-navy/[0.08]", glow: "shadow-[0_14px_28px_-12px_rgba(10,36,99,0.55)]" },
+  red: { text: "text-red", bg: "bg-red", soft: "bg-red/[0.06]", ring: "border-red/[0.08]", glow: "shadow-[0_14px_28px_-12px_rgba(208,18,27,0.55)]" },
+  green: { text: "text-green", bg: "bg-green", soft: "bg-green/[0.07]", ring: "border-green/[0.09]", glow: "shadow-[0_14px_28px_-12px_rgba(11,110,26,0.55)]" },
+};
+
+function ImpactCard({ icon, label, title, body, accent = "red" }) {
+  const c = ACCENTS[accent];
+  return (
+    <article className={`${CARD} relative isolate overflow-hidden rounded-[28px] bg-white p-8 text-center shadow-[0_30px_60px_-30px_rgba(16,60,35,0.28)] md:text-left`}>
+      {/* soft rings and blob in the card's colour, top right */}
+      <span aria-hidden="true" className={`absolute -top-20 -right-20 -z-10 size-60 rounded-full border-[22px] ${c.ring}`} />
+      <span aria-hidden="true" className={`absolute -top-8 -right-8 -z-10 size-36 rounded-full ${c.soft}`} />
+
+      <div className="flex items-center gap-4 max-md:justify-center">
+        <span className={`flex size-12 shrink-0 items-center justify-center rounded-2xl ${c.bg} text-white ${c.glow}`}>
+          <Icon name={icon} className="size-[1.35rem]" />
+        </span>
+        <p className={`text-lg font-semibold ${c.text}`}>{label}</p>
+      </div>
+      <div aria-hidden="true" className="mt-6 h-px bg-ink/10" />
+      <h3 className="mt-6 text-xl leading-snug font-semibold tracking-[-0.01em] text-ink">{keep(title, 20)}</h3>
+      <p className="mt-3 leading-relaxed text-muted">{keep(body)}</p>
+    </article>
+  );
+}
+
+// Why card, centred: the icon tile on top, the heading, a short divider and
+// the text.
+function WhyCard({ icon, title, body }) {
+  return (
+    <article className={`${LIGHT_CARD} flex flex-col items-center p-7 text-center`}>
+      <IconSquare name={icon} />
+      <h3 className="mt-5 text-lg leading-snug font-semibold tracking-[-0.01em] text-ink">{keep(title, 20)}</h3>
+      <span aria-hidden="true" className="mt-4 block h-0.5 w-8 rounded bg-red" />
+      <p className="mt-4 leading-relaxed text-muted">{keep(body)}</p>
+    </article>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Intro: "Cybersecurity + IT Service Management = Chybur"
+
+// The "A + B = Chybur" row, built to the approved mockup: soft near-white
+// cards with a white border; a bold title and a line of text; the character
+// art standing on the card's bottom-left corner with two white chips beside
+// it; soft mint shapes in the corners. The result card centres the real logo,
+// then the shield and server joining through a bracket into one pill. White
+// "+" and "=" circles sit between the cards, overlapping their edges.
+//
+// The art is cropped from the mockup at its card's bottom-left corner, so it
+// is placed flush there and sized as a share of the card's width (the mockup
+// card is 625px wide).
+const SOFT_CARD =
+  "relative isolate flex min-h-[330px] flex-col overflow-hidden rounded-[28px] border-[3px] border-white bg-[#fafcfc] shadow-[0_24px_50px_-28px_rgba(16,60,35,0.35)] sm:min-h-0 sm:aspect-[625/530]";
+
+function Formula({ parts, result }) {
+  const [a, b] = parts;
+  return (
+    <div className="reveal mx-auto mt-14 grid max-w-[400px] items-stretch xl:max-w-none xl:grid-cols-[minmax(0,1fr)_44px_minmax(0,1fr)_44px_minmax(0,1fr)]">
+      <FormulaPart {...a} width="47.4%" blob />
+      <Operator icon="plus" label="plus" />
+      <FormulaPart {...b} width="54.4%" />
+      <Operator icon="equal" label="equals" />
+      <article className={`${SOFT_CARD} items-center justify-center px-7 py-8 text-center`}>
+        {/* mint shapes in the top-left and bottom-right corners */}
+        <span aria-hidden="true" className="absolute -top-24 -left-24 -z-10 size-44 rounded-full bg-[#d4f1e3]" />
+        <span aria-hidden="true" className="absolute -right-24 -bottom-36 -z-10 size-[260px] rounded-full bg-[#bfe9d8]" />
+        <Image src="/logo/chybur-logo.webp" alt="Chybur" width={912} height={240} unoptimized className="h-12 w-auto" />
+        <p className="mt-3 max-w-[30ch] text-[1.02rem] leading-snug text-ink/80">{keep(result.body)}</p>
+        <div className="mt-5 flex w-[230px] flex-col items-center">
+          <div className="flex w-full justify-between">
+            {[a, b].map((p) => (
+              <span key={p.title} className="flex size-12 items-center justify-center rounded-2xl bg-white text-green shadow-[0_10px_24px_-12px_rgba(16,60,35,0.4)]">
+                <Icon name={p.icon} className="size-[1.35rem]" />
+              </span>
+            ))}
+          </div>
+          <svg aria-hidden="true" viewBox="0 0 230 34" className="w-full" fill="none">
+            <path d="M24 0 V10 Q24 16 30 16 H200 Q206 16 206 10 V0 M115 16 V34" stroke="var(--color-green)" strokeOpacity="0.6" strokeWidth="1.5" />
+            <circle cx="115" cy="16" r="3.5" fill="var(--color-green)" />
+          </svg>
+          <p className="rounded-full bg-white px-6 py-2.5 text-[0.95rem] whitespace-nowrap text-ink shadow-[0_12px_28px_-12px_rgba(16,60,35,0.35)]">
+            {result.pill[0]} <span className="font-semibold text-green">{result.pill[1]}</span>
+          </p>
+        </div>
+      </article>
+    </div>
+  );
+}
+
+function FormulaPart({ title, body, art, chips, width, blob = false }) {
+  return (
+    <article className={SOFT_CARD}>
+      {blob && <span aria-hidden="true" className="absolute -right-20 -bottom-32 -z-10 size-[300px] rounded-full bg-[#eaf7f4]" />}
+      <div className="px-7 pt-7">
+        <h3 className="text-[1.3rem] font-bold tracking-[-0.02em] text-ink sm:text-[1.4rem]">{keep(title, 20)}</h3>
+        <p className="mt-2 text-[1.02rem] leading-snug text-ink/80">{keep(body)}</p>
+      </div>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src={art}
+        alt=""
+        loading="lazy"
+        style={{ width }}
+        className="absolute bottom-0 left-0 h-auto [mask-image:linear-gradient(to_right,#000_86%,transparent)]"
+      />
+      <ul className="absolute right-[4%] bottom-[15%] flex flex-col gap-3">
+        {chips.map((c) => (
+          <li key={c.label} className="flex items-center gap-2.5 rounded-full bg-white py-1.5 pr-4 pl-1.5 text-[0.9rem] whitespace-nowrap text-ink shadow-[0_8px_24px_-10px_rgba(16,60,35,0.3)]">
+            <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-red/[0.06] text-red">
+              <Icon name={c.icon} className="size-4" />
+            </span>
+            {c.label}
+          </li>
+        ))}
+      </ul>
+    </article>
+  );
+}
+
+// White "+" / "=" circle between the cards, overlapping their edges.
+function Operator({ icon, label }) {
+  return (
+    <div className="relative z-10 flex h-5 items-center justify-center xl:h-auto">
+      <span role="img" aria-label={label} className="flex size-[60px] shrink-0 items-center justify-center rounded-full bg-white text-red shadow-[0_10px_26px_-10px_rgba(16,60,35,0.35)]">
+        <Icon name={icon} className="size-6" />
+      </span>
+    </div>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Hero pieces
+
+// As on simbfi.com: the people stand in front of a solid brand-colour circle,
+// with clean white dashboard cards around them (a product UI, not a hacker
+// screen).
+function HeroVisual() {
+  return (
+    <div aria-hidden="true" className="relative mx-auto -mb-16 h-[340px] w-full max-w-[560px] sm:h-[500px] lg:-mb-24 lg:h-[560px] lg:self-end">
+      <div className="absolute bottom-0 left-1/2 size-[300px] -translate-x-1/2 rounded-full bg-green sm:size-[440px] lg:size-[480px]" />
+      <div className="absolute bottom-[-30px] left-1/2 hidden size-[410px] -translate-x-1/2 rounded-full border border-white/10 sm:block sm:size-[500px] lg:size-[540px]" />
+      <Image
+        src="/images/hero-duo.webp"
+        alt=""
+        width={1100}
+        height={815}
+        priority
+        sizes="(min-width: 1024px) 560px, 95vw"
+        className="absolute bottom-0 left-1/2 h-auto w-full -translate-x-1/2 [mask-image:linear-gradient(to_right,#000_88%,transparent)] sm:h-[78%] sm:w-auto sm:max-w-none"
+      />
+
+      {/* Security score with a small bar chart */}
+      <FloatCard className="top-0 right-0" delay="0s">
+        <p className="text-xs font-medium text-muted">Security score</p>
+        <div className="mt-1 flex items-end gap-4">
+          <p className="text-[1.6rem] leading-none font-semibold tracking-tight text-ink">98%</p>
+          <svg viewBox="0 0 54 26" className="h-[26px] w-[54px]">
+            {[8, 12, 10, 16, 20, 26].map((h, i) => (
+              <rect key={i} x={i * 9} y={26 - h} width="6" height={h} rx="1.5" fill="var(--color-green)" opacity={0.35 + i * 0.13} />
+            ))}
+          </svg>
+        </div>
+      </FloatCard>
+
+      {/* Threats blocked with a trend line */}
+      <FloatCard className="max-sm:hidden sm:top-[10%] sm:left-0" delay="1.4s">
+        <div className="flex items-center gap-3">
+          <IconSquare name="shield" className="size-10" />
+          <div>
+            <p className="text-[1.15rem] leading-none font-semibold text-ink">1,284</p>
+            <p className="mt-1 text-xs text-muted">Threats blocked this month</p>
+          </div>
+        </div>
+        <svg viewBox="0 0 150 30" className="mt-3 h-[30px] w-full">
+          <path d="M0 26 L18 22 L34 24 L52 16 L70 18 L88 10 L106 13 L124 6 L150 3" fill="none" stroke="var(--color-green)" strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" />
+        </svg>
+      </FloatCard>
+
+      {/* A resolved service desk ticket */}
+      <FloatCard className="right-0 bottom-6 max-sm:hidden sm:bottom-10" delay="0.7s">
+        <div className="flex items-center gap-3">
+          <IconSquare name="circleCheck" className="size-10" />
+          <div>
+            <p className="text-sm font-semibold text-ink">Incident resolved</p>
+            <p className="mt-0.5 text-xs text-muted">Service desk · 12 min</p>
+          </div>
+        </div>
+      </FloatCard>
+    </div>
+  );
+}
+
+// White floating dashboard card that drifts gently.
+function FloatCard({ className, delay, children }) {
+  return (
+    <div
+      className={`absolute z-10 animate-float rounded-2xl bg-white p-4 shadow-[0_24px_48px_-18px_rgba(0,0,0,0.55)] ${className}`}
+      style={{ animationDelay: delay }}
+    >
+      {children}
+    </div>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// "Fancy a Chat?" pieces
+
+// Layered waves along the top edge of the band, in solid shades of the band's
+// green (see-through white turned them a muddy grey).
+function Waves() {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 1440 120" preserveAspectRatio="none" className="absolute inset-x-0 top-0 -z-10 h-24 w-full sm:h-28">
+      <path d="M0 0 H1440 V46 C1260 88 1080 30 900 54 S540 96 360 62 S90 40 0 70 Z" fill="#0b2216" />
+      <path d="M0 0 H1440 V22 C1200 62 1020 10 840 34 S480 70 300 40 S80 20 0 44 Z" fill="#11301f" />
+    </svg>
+  );
+}
+
+// Dotted world map with the headquarters pin.
+function WorldMap() {
+  return (
+    <div aria-hidden="true" className="relative lg:-mr-10 xl:-mr-20">
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src="/images/world-dots.svg" alt="" width={1340} height={490} loading="lazy" className="w-full opacity-40" />
+      {/* USA (HQ): position computed by scripts/make-world-map.py */}
+      <div className="absolute" style={{ left: "20.6%", top: "30.5%" }}>
+        <span className="absolute -top-1.5 -left-1.5 size-3 animate-pulse-ring rounded-full bg-red" />
+        <span className="absolute -top-1.5 -left-1.5 size-3 rounded-full border-2 border-white bg-red" />
+        <span className="absolute top-2.5 left-3 text-sm font-semibold whitespace-nowrap text-white">USA (HQ)</span>
+      </div>
     </div>
   );
 }

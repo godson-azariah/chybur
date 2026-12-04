@@ -1,24 +1,47 @@
 @import "tailwindcss";
 
 @theme {
-  /* Brand: Simbfi green + red, logo navy. */
-  --color-green: #008d71;
-  --color-mint: #3ee0b5; /* bright tint of the green, for live/active marks */
-  --color-red: #e54829;
-  --color-navy: #09418c;
+  /* Brand, from the logo. Each colour has one job, like the reference sites:
+     green (the logo's main colour) is the primary, for the big dark surfaces;
+     red is the accent, for icons, buttons and labels; navy supports, as the
+     text colour. Solid colours only: no gradients. */
+  /* Dark surfaces are near-black with only a hint of the brand green, the way
+     premium dark themes work: the colour reads as depth, not as paint. */
+  --color-forest: #06160d; /* hero and chat band */
+  --color-forest-soft: #0c2216; /* raised surfaces on the dark: hero cards, disc */
+  --color-green: #0b6e1a; /* logo green: small accents only */
+  --color-leaf: #86d49a; /* muted mint: highlight text and rings on the dark */
+  --color-mist-text: #a9b8b0; /* body text on the dark (green-grey, not white) */
+  --color-pine: #0f3a25; /* solid service cards: the brand green, deep but still green */
+  --color-red: #d0121b; /* icons, buttons, labels: the ~10% accent */
+  --color-red-deep: #a80d15; /* button hover */
+  --color-red-bright: #f4434c; /* the logo red, lifted to stay readable on the dark hero */
+  --color-navy: #0a2463; /* logo navy: supporting details */
 
-  --color-void: #030807; /* page background */
-  --color-frost: #e6f2ee;
-  --color-haze: #7f9a94;
-  --color-line: #16332c;
+  /* Light sections: warm neutrals with a faint green undertone */
+  --color-ink: #101b16; /* text */
+  --color-muted: #56635d; /* secondary text */
+  --color-tint: #e3f0e7; /* the one tinted section colour */
+  --color-mist: #f6f8f7; /* footer */
 
   --font-sans: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
 
   --animate-rise: rise 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) both;
-  --animate-drop: drop 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both;
-  --animate-drift-a: drift-a 22s ease-in-out infinite alternate;
-  --animate-drift-b: drift-b 28s ease-in-out infinite alternate;
+  --animate-float: float 6s ease-in-out infinite;
+  --animate-pulse-ring: pulse-ring 2.4s ease-out infinite;
+  --animate-marquee: marquee 40s linear infinite;
+
+  /* Client logos scroll left forever: the list is rendered twice, and moving
+     it by half its width lands exactly where it started. */
+  @keyframes marquee {
+    from {
+      transform: translateX(0);
+    }
+    to {
+      transform: translateX(-50%);
+    }
+  }
 
   @keyframes rise {
     from {
@@ -31,152 +54,98 @@
     }
   }
 
-  @keyframes drop {
-    from {
-      transform: translateY(-110%);
+  /* Floating hero cards drift gently up and down. */
+  @keyframes float {
+    0%,
+    100% {
+      transform: translateY(0);
     }
-    to {
-      transform: none;
-    }
-  }
-
-  /* Slow drift for the background colour fields. The fields are small
-     elements scaled up: a soft gradient looks the same, and the GPU textures
-     stay a quarter of the size. */
-  @keyframes drift-a {
-    from {
-      transform: translate(-8%, -6%) scale(2);
-    }
-    to {
-      transform: translate(10%, 8%) scale(2.5);
+    50% {
+      transform: translateY(-8px);
     }
   }
 
-  @keyframes drift-b {
+  /* Map pin pulse. */
+  @keyframes pulse-ring {
     from {
-      transform: translate(6%, 10%) scale(2.3);
+      transform: scale(0.6);
+      opacity: 0.7;
     }
     to {
-      transform: translate(-12%, -8%) scale(1.9);
+      transform: scale(2.6);
+      opacity: 0;
     }
   }
 }
 
-/* Background grid: fine, faint lines every 96px. */
-@utility cyber-grid {
-  background-image:
-    linear-gradient(rgb(62 224 181 / 0.045) 1px, transparent 1px),
-    linear-gradient(90deg, rgb(62 224 181 / 0.045) 1px, transparent 1px);
-  background-size:
-    96px 96px,
-    96px 96px;
-  background-position: center;
+/* Cyber texture: a soft circuit-board pattern (traces and solder pads) that
+   tiles seamlessly. Faint navy for light sections, faint white for navy. */
+@utility circuit {
+  background-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><g fill='none' stroke='%230b6e1a' stroke-opacity='0.09' stroke-width='1.2'><path d=%22M0 40H40L60 20H100V0%22/><path d=%22M160 40H130L110 60V100%22/><path d=%22M40 160V120L60 100H80%22/><path d=%22M0 120H20L40 140V160%22/><path d=%22M100 160V140L120 120H160%22/><path d=%22M140 0V20L120 40%22/><path d=%22M40 0V12%22/><path d=%22M140 160V146%22/><path d=%22M70 60H90L100 70%22/></g><g fill='%230b6e1a' fill-opacity='0.09'><circle cx=%22100%22 cy=%2220%22 r=%222.6%22/><circle cx=%22110%22 cy=%22100%22 r=%222.6%22/><circle cx=%2280%22 cy=%22100%22 r=%222.6%22/><circle cx=%22120%22 cy=%2240%22 r=%222.6%22/><circle cx=%2240%22 cy=%2212%22 r=%222.6%22/><circle cx=%22140%22 cy=%22146%22 r=%222.6%22/><circle cx=%22100%22 cy=%2270%22 r=%222.6%22/><circle cx=%2220%22 cy=%2280%22 r=%222.6%22/><circle cx=%22150%22 cy=%2280%22 r=%222.6%22/><circle cx=%2270%22 cy=%2260%22 r=%222.6%22/></g></svg>");
+  background-size: 160px 160px;
+  background-position: center top;
+}
+@utility circuit-dark {
+  background-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><g fill='none' stroke='%23ffffff' stroke-opacity='0.07' stroke-width='1.2'><path d=%22M0 40H40L60 20H100V0%22/><path d=%22M160 40H130L110 60V100%22/><path d=%22M40 160V120L60 100H80%22/><path d=%22M0 120H20L40 140V160%22/><path d=%22M100 160V140L120 120H160%22/><path d=%22M140 0V20L120 40%22/><path d=%22M40 0V12%22/><path d=%22M140 160V146%22/><path d=%22M70 60H90L100 70%22/></g><g fill='%23ffffff' fill-opacity='0.07'><circle cx=%22100%22 cy=%2220%22 r=%222.6%22/><circle cx=%22110%22 cy=%22100%22 r=%222.6%22/><circle cx=%2280%22 cy=%22100%22 r=%222.6%22/><circle cx=%22120%22 cy=%2240%22 r=%222.6%22/><circle cx=%2240%22 cy=%2212%22 r=%222.6%22/><circle cx=%22140%22 cy=%22146%22 r=%222.6%22/><circle cx=%22100%22 cy=%2270%22 r=%222.6%22/><circle cx=%2220%22 cy=%2280%22 r=%222.6%22/><circle cx=%22150%22 cy=%2280%22 r=%222.6%22/><circle cx=%2270%22 cy=%2260%22 r=%222.6%22/></g></svg>");
+  background-size: 160px 160px;
+  background-position: center top;
 }
 
-/* ---- Side terminal stacks (components/TerminalStack.js) ----
-   A design detail: low contrast, no glow, and faded into the background
-   toward the page centre and at the top and bottom. */
-.term-stage-wrap {
-  position: relative;
-  container-type: inline-size;
-  mask-composite: intersect;
+/* Larger circuit tile for the hero, so the pattern reads as a backdrop. */
+@utility circuit-dark-lg {
+  @apply circuit-dark;
+  background-size: 240px 240px;
 }
-.term-fade-l {
-  mask-image:
-    linear-gradient(to bottom, transparent, #000 18%, #000 82%, transparent),
-    linear-gradient(to right, #000 35%, transparent 100%);
+
+/* Sections fade up as they scroll into view. Pure CSS (scroll-driven
+   animation); browsers without it simply show the content. */
+@utility reveal {
+  @supports (animation-timeline: view()) {
+    animation: rise linear both;
+    animation-timeline: view();
+    animation-range: entry 0% entry 35%;
+  }
 }
-.term-fade-r {
-  mask-image:
-    linear-gradient(to bottom, transparent, #000 18%, #000 82%, transparent),
-    linear-gradient(to left, #000 35%, transparent 100%);
+
+/* Fade a texture out behind centred text: faint in the middle, fuller at the edges. */
+@utility fade-center {
+  mask-image: radial-gradient(ellipse 60% 70% at 50% 45%, rgb(0 0 0 / 0.12) 0%, rgb(0 0 0 / 0.12) 40%, #000 100%);
 }
-.term-stage {
-  position: relative;
-  font-family: var(--font-mono);
-  line-height: 1.25;
-}
-.term-win {
-  position: absolute;
-  display: flex;
-  flex-direction: column;
-  border: 1px solid rgb(230 242 238 / 0.08);
-  border-radius: 0.6em;
-  background: rgb(6 13 12 / 0.92);
-  transform-origin: center;
-  /* Each window is its own layer, and its repaints stay inside it. */
-  contain: strict;
-  will-change: transform;
-}
-.term-win[data-z="0"] {
-  z-index: 1;
-  opacity: 0.22;
-}
-.term-win[data-z="1"] {
-  z-index: 2;
-  opacity: 0.32;
-}
-.term-win[data-z="2"] {
-  z-index: 3;
-  opacity: 0.42;
-}
-.term-bar {
-  display: flex;
-  align-items: center;
-  gap: 1.5ch;
-  height: 1.6em;
-  padding: 0 1ch;
-  background: rgb(230 242 238 / 0.03);
-  border-bottom: 1px solid rgb(230 242 238 / 0.06);
-  color: var(--color-haze);
-  white-space: nowrap;
-  overflow: hidden;
-}
-.term-dots {
-  flex: none;
-  width: 3.2ch;
-  height: 0.55em;
-  background:
-    radial-gradient(circle, rgb(230 242 238 / 0.2) 45%, transparent 50%) 0 0 / 0.55em 0.55em no-repeat,
-    radial-gradient(circle, rgb(230 242 238 / 0.2) 45%, transparent 50%) 1.25ch 0 / 0.55em 0.55em no-repeat,
-    radial-gradient(circle, rgb(230 242 238 / 0.2) 45%, transparent 50%) 2.5ch 0 / 0.55em 0.55em no-repeat;
-}
-.term-body {
-  flex: 1;
-  margin: 0;
-  padding: 0.4em 1ch 0;
-  overflow: hidden;
-  white-space: pre;
-  font: inherit;
-  color: var(--color-haze);
-}
-.term-body i {
-  font-style: normal;
-}
-.term-body .d {
-  opacity: 0.5;
-}
-.term-body .h {
-  color: rgb(62 224 181 / 0.8);
+/* Fade a texture out behind left-aligned text (the hero and the chat band). */
+@utility fade-left {
+  mask-image: radial-gradient(ellipse 55% 75% at 22% 50%, rgb(0 0 0 / 0.1) 0%, rgb(0 0 0 / 0.1) 45%, #000 100%);
 }
 
 @layer base {
   html {
-    color-scheme: dark;
-    background-color: var(--color-void);
+    background-color: #fff;
+    scroll-behavior: smooth;
+    scroll-padding-top: 5rem; /* clears the sticky header on anchor links */
   }
 
   body {
-    @apply bg-void text-frost font-sans antialiased;
+    @apply bg-white text-ink font-sans antialiased;
+  }
+
+  /* No lone word on the last line: headings balance their lines, paragraphs
+     avoid orphans. (lib/text.js `keep` also glues the last two words together
+     for browsers without text-wrap support.) */
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+  p {
+    text-wrap: pretty;
   }
 
   ::selection {
-    background-color: var(--color-green);
+    background-color: var(--color-navy);
     color: #fff;
   }
 
   :focus-visible {
-    outline: 2px solid var(--color-mint);
+    outline: 2px solid var(--color-red);
     outline-offset: 3px;
   }
 }
@@ -188,5 +157,8 @@
     animation: none !important;
     transition-duration: 0.01ms !important;
     transition-delay: 0s !important;
+  }
+  html {
+    scroll-behavior: auto;
   }
 }
