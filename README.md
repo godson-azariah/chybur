@@ -23,7 +23,7 @@ components/
   AsciiField.js           falling characters along the top and bottom of the hero (paused off screen)
 public/
   logo/chybur-logo.webp   the logo used on the page (full render of chybur-logo-binary-transparent.svg, binary digits included)
-  images/hero-duo.webp    hero photo (licensed stock, background removed)
+  images/hero-pair.webp   hero photo (transparent background)
   images/art/*.webp       characters for the "Cybersecurity + IT Service Management = Chybur" cards (from the approved mockup)
   images/world-dots.svg   dotted world map (made by scripts/make-world-map.py)
   clients/*.webp          client logos for "Trusted by Businesses" (from simbfi.com)

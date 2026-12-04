@@ -112,7 +112,7 @@ export default function HomePage() {
                 <Icon name="chevronRight" className="size-4" />
               </Link>
             </div>
-            <WorldMap />
+            <WorldMap locations={cta.locations} />
           </div>
         </section>
       </main>
@@ -243,15 +243,17 @@ function ImpactCard({ icon, label, title, body, accent = "red" }) {
   );
 }
 
-// Why card, centred: the icon tile on top, the heading, a short divider and
-// the text.
+// Why card: the heading on the left and the red icon tile on the right of
+// the same line, a divider, then the text, all left-aligned.
 function WhyCard({ icon, title, body }) {
   return (
-    <article className={`${LIGHT_CARD} flex flex-col items-center p-7 text-center`}>
-      <IconSquare name={icon} />
-      <h3 className="mt-5 text-lg leading-snug font-semibold tracking-[-0.01em] text-ink">{keep(title, 20)}</h3>
-      <span aria-hidden="true" className="mt-4 block h-0.5 w-8 rounded bg-red" />
-      <p className="mt-4 leading-relaxed text-muted">{keep(body)}</p>
+    <article className={`${LIGHT_CARD} p-7`}>
+      <div className="flex items-center justify-between gap-4">
+        <h3 className="text-lg leading-snug font-semibold tracking-[-0.01em] text-ink">{keep(title, 20)}</h3>
+        <IconSquare name={icon} />
+      </div>
+      <div aria-hidden="true" className="mt-5 h-px bg-ink/10" />
+      <p className="mt-5 leading-relaxed text-muted">{keep(body)}</p>
     </article>
   );
 }
@@ -264,18 +266,18 @@ function WhyCard({ icon, title, body }) {
 // art standing on the card's bottom-left corner with two white chips beside
 // it; soft mint shapes in the corners. The result card centres the real logo,
 // then the shield and server joining through a bracket into one pill. White
-// "+" and "=" circles sit between the cards, overlapping their edges.
+// "+" and "=" circles sit in the gaps between the cards.
 //
 // The art is cropped from the mockup at its card's bottom-left corner, so it
 // is placed flush there and sized as a share of the card's width (the mockup
 // card is 625px wide).
 const SOFT_CARD =
-  "relative isolate flex min-h-[330px] flex-col overflow-hidden rounded-[28px] border-[3px] border-white bg-[#fafcfc] shadow-[0_24px_50px_-28px_rgba(16,60,35,0.35)] sm:min-h-0 sm:aspect-[625/530]";
+  "relative isolate flex min-h-[330px] flex-col overflow-hidden rounded-[28px] border-[3px] border-white bg-[#fafcfc] shadow-[0_24px_50px_-28px_rgba(16,60,35,0.35)] sm:min-h-0 sm:aspect-[625/530] xl:aspect-auto xl:min-h-[345px]";
 
 function Formula({ parts, result }) {
   const [a, b] = parts;
   return (
-    <div className="reveal mx-auto mt-14 grid max-w-[400px] items-stretch xl:max-w-none xl:grid-cols-[minmax(0,1fr)_44px_minmax(0,1fr)_44px_minmax(0,1fr)]">
+    <div className="reveal mx-auto mt-14 grid max-w-[400px] items-stretch xl:max-w-none xl:grid-cols-[minmax(0,1fr)_88px_minmax(0,1fr)_88px_minmax(0,1fr)]">
       <FormulaPart {...a} width="47.4%" blob />
       <Operator icon="plus" label="plus" />
       <FormulaPart {...b} width="54.4%" />
@@ -337,11 +339,12 @@ function FormulaPart({ title, body, art, chips, width, blob = false }) {
   );
 }
 
-// White "+" / "=" circle between the cards, overlapping their edges.
+// White "+" / "=" circle in the gap between the cards, with clear space on
+// both sides.
 function Operator({ icon, label }) {
   return (
-    <div className="relative z-10 flex h-5 items-center justify-center xl:h-auto">
-      <span role="img" aria-label={label} className="flex size-[60px] shrink-0 items-center justify-center rounded-full bg-white text-red shadow-[0_10px_26px_-10px_rgba(16,60,35,0.35)]">
+    <div className="flex h-[84px] items-center justify-center xl:h-auto">
+      <span role="img" aria-label={label} className="flex size-14 shrink-0 items-center justify-center rounded-full bg-white text-red shadow-[0_10px_26px_-10px_rgba(16,60,35,0.35)]">
         <Icon name={icon} className="size-6" />
       </span>
     </div>
@@ -360,13 +363,13 @@ function HeroVisual() {
       <div className="absolute bottom-0 left-1/2 size-[300px] -translate-x-1/2 rounded-full bg-green sm:size-[440px] lg:size-[480px]" />
       <div className="absolute bottom-[-30px] left-1/2 hidden size-[410px] -translate-x-1/2 rounded-full border border-white/10 sm:block sm:size-[500px] lg:size-[540px]" />
       <Image
-        src="/images/hero-duo.webp"
+        src="/images/hero-pair.webp"
         alt=""
         width={1100}
-        height={815}
+        height={743}
         priority
-        sizes="(min-width: 1024px) 560px, 95vw"
-        className="absolute bottom-0 left-1/2 h-auto w-full -translate-x-1/2 [mask-image:linear-gradient(to_right,#000_88%,transparent)] sm:h-[78%] sm:w-auto sm:max-w-none"
+        sizes="(min-width: 1024px) 600px, 100vw"
+        className="absolute bottom-0 left-1/2 h-auto w-[108%] max-w-none -translate-x-1/2 sm:w-[110%] lg:w-[118%] xl:h-[66%] xl:w-auto 2xl:h-[80%]"
       />
 
       {/* Security score with a small bar chart */}
@@ -383,7 +386,7 @@ function HeroVisual() {
       </FloatCard>
 
       {/* Threats blocked with a trend line */}
-      <FloatCard className="max-sm:hidden sm:top-[10%] sm:left-0" delay="1.4s">
+      <FloatCard className="-top-10 left-0 max-lg:hidden" delay="1.4s">
         <div className="flex items-center gap-3">
           <IconSquare name="shield" className="size-10" />
           <div>
@@ -436,18 +439,25 @@ function Waves() {
   );
 }
 
-// Dotted world map with the headquarters pin.
-function WorldMap() {
+// Dotted world map with the office pins (the same places as on simbfi.com).
+const PIN_LABEL = {
+  left: "top-1/2 right-3 -translate-y-1/2",
+  right: "top-1/2 left-3 -translate-y-1/2",
+  below: "top-3 left-1/2 -translate-x-1/2",
+};
+
+function WorldMap({ locations }) {
   return (
     <div aria-hidden="true" className="relative lg:-mr-10 xl:-mr-20">
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src="/images/world-dots.svg" alt="" width={1340} height={490} loading="lazy" className="w-full opacity-40" />
-      {/* USA (HQ): position computed by scripts/make-world-map.py */}
-      <div className="absolute" style={{ left: "20.6%", top: "30.5%" }}>
-        <span className="absolute -top-1.5 -left-1.5 size-3 animate-pulse-ring rounded-full bg-red" />
-        <span className="absolute -top-1.5 -left-1.5 size-3 rounded-full border-2 border-white bg-red" />
-        <span className="absolute top-2.5 left-3 text-sm font-semibold whitespace-nowrap text-white">USA (HQ)</span>
-      </div>
+      {locations.map((l) => (
+        <div key={l.name} className="absolute" style={{ left: `${l.left}%`, top: `${l.top}%` }}>
+          <span className="absolute -top-1.5 -left-1.5 size-3 animate-pulse-ring rounded-full bg-red" />
+          <span className="absolute -top-1.5 -left-1.5 size-3 rounded-full border-2 border-white bg-red" />
+          <span className={`absolute text-xs font-semibold whitespace-nowrap text-white sm:text-sm ${PIN_LABEL[l.label]}`}>{l.name}</span>
+        </div>
+      ))}
     </div>
   );
 }
