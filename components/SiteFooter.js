@@ -7,7 +7,7 @@ import { keep } from "@/lib/text";
 // Light grey footer: logo, links and square social buttons on one row; a
 // divider; copyright left and legal links right.
 export default function SiteFooter() {
-  const links = [site.contact];
+  const links = [...site.nav, site.contact];
   return (
     <footer className="bg-mist text-ink">
       <div className="mx-auto max-w-7xl px-5 pt-12 pb-8 sm:px-8">
@@ -28,7 +28,7 @@ export default function SiteFooter() {
                 key={s.label}
                 href={s.href}
                 aria-label={s.label}
-                className="flex size-11 items-center justify-center rounded-lg bg-ink/[0.06] text-ink transition-colors hover:bg-green hover:text-white"
+                className="flex size-11 items-center justify-center rounded-lg bg-navy text-white transition-colors hover:bg-green"
               >
                 <Icon name={s.icon} className="size-[1.1rem]" />
               </a>
