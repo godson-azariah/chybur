@@ -1,11 +1,11 @@
 @import "tailwindcss";
 
 @theme {
-  /* Brand, from the logo. The hero is green, as it always was (the home hero
-     and the title band on every inner page); everything else is blue, as
-     the CEO asked: the tinted sections, the solid cards, the panels, the
-     icon tiles and the chat band. Green stays on the buttons; red is the
-     small accent (alerts, map pins), like the logo's orbit.
+  /* Brand, from the logo. Green, as it always was: the home hero, the title
+     band on every inner page and the tinted sections. The rest is blue, as
+     the CEO asked: the solid cards, the panels, the icon tiles and the chat
+     band. Green stays on the buttons; red is the small accent (alerts, map
+     pins), like the logo's orbit.
      Titles stay near-black ink. */
   --color-forest: #0c2618; /* the hero: deep green, not black */
   --color-forest-soft: #133222; /* raised surfaces on the hero: cards, disc */
@@ -21,7 +21,7 @@
   /* Light sections: cool neutrals with a faint blue undertone */
   --color-ink: #0f1626; /* text */
   --color-muted: #566074; /* secondary text */
-  --color-tint: #e8eef9; /* the one tinted section colour: light blue */
+  --color-tint: #e3f0e7; /* the one tinted section colour: light green */
   --color-mist: #f6f8fb; /* footer */
 
   --font-sans: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
@@ -79,9 +79,9 @@
 }
 
 /* Cyber texture: a soft circuit-board pattern (traces and solder pads) that
-   tiles seamlessly. Faint navy for light sections, faint white for navy. */
+   tiles seamlessly. Faint green for the tinted sections, faint white for navy. */
 @utility circuit {
-  background-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><g fill='none' stroke='%230a2463' stroke-opacity='0.09' stroke-width='1.2'><path d=%22M0 40H40L60 20H100V0%22/><path d=%22M160 40H130L110 60V100%22/><path d=%22M40 160V120L60 100H80%22/><path d=%22M0 120H20L40 140V160%22/><path d=%22M100 160V140L120 120H160%22/><path d=%22M140 0V20L120 40%22/><path d=%22M40 0V12%22/><path d=%22M140 160V146%22/><path d=%22M70 60H90L100 70%22/></g><g fill='%230a2463' fill-opacity='0.09'><circle cx=%22100%22 cy=%2220%22 r=%222.6%22/><circle cx=%22110%22 cy=%22100%22 r=%222.6%22/><circle cx=%2280%22 cy=%22100%22 r=%222.6%22/><circle cx=%22120%22 cy=%2240%22 r=%222.6%22/><circle cx=%2240%22 cy=%2212%22 r=%222.6%22/><circle cx=%22140%22 cy=%22146%22 r=%222.6%22/><circle cx=%22100%22 cy=%2270%22 r=%222.6%22/><circle cx=%2220%22 cy=%2280%22 r=%222.6%22/><circle cx=%22150%22 cy=%2280%22 r=%222.6%22/><circle cx=%2270%22 cy=%2260%22 r=%222.6%22/></g></svg>");
+  background-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><g fill='none' stroke='%230b6e1a' stroke-opacity='0.09' stroke-width='1.2'><path d=%22M0 40H40L60 20H100V0%22/><path d=%22M160 40H130L110 60V100%22/><path d=%22M40 160V120L60 100H80%22/><path d=%22M0 120H20L40 140V160%22/><path d=%22M100 160V140L120 120H160%22/><path d=%22M140 0V20L120 40%22/><path d=%22M40 0V12%22/><path d=%22M140 160V146%22/><path d=%22M70 60H90L100 70%22/></g><g fill='%230b6e1a' fill-opacity='0.09'><circle cx=%22100%22 cy=%2220%22 r=%222.6%22/><circle cx=%22110%22 cy=%22100%22 r=%222.6%22/><circle cx=%2280%22 cy=%22100%22 r=%222.6%22/><circle cx=%22120%22 cy=%2240%22 r=%222.6%22/><circle cx=%2240%22 cy=%2212%22 r=%222.6%22/><circle cx=%22140%22 cy=%22146%22 r=%222.6%22/><circle cx=%22100%22 cy=%2270%22 r=%222.6%22/><circle cx=%2220%22 cy=%2280%22 r=%222.6%22/><circle cx=%22150%22 cy=%2280%22 r=%222.6%22/><circle cx=%2270%22 cy=%2260%22 r=%222.6%22/></g></svg>");
   background-size: 160px 160px;
   background-position: center top;
 }

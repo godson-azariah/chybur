@@ -19,7 +19,7 @@ app/
   careers/page.js         grow with Chybur, why work here, open positions (opens the application form), chat band
   contact/page.js         contact form, why choose Chybur, locations map
   api/forms/route.js      receives both forms and forwards them to FORMS_WEBHOOK_URL
-  globals.css             colour tokens from the logo (green hero, blue everywhere else, red accents), circuit texture, animations
+  globals.css             colour tokens from the logo (green hero and tinted sections, blue everywhere else, red accents), circuit texture, animations
   icon.png, apple-icon.png favicon (the red shield from the logo)
 components/
   SiteHeader.js           white header: logo, page links and Contact button (menu button below 1024px)
