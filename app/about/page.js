@@ -34,8 +34,9 @@ export default function AboutPage() {
             background, with the same cards */}
         <TintSection>
           <SectionHeading title={team.title} subtitle={team.body} />
-          {/* Rows of three (two on tablets), filled from the left */}
-          <div className="reveal mt-14 grid auto-rows-fr gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          {/* Rows of three (two on tablets); a card left alone on the last
+              row sits in the centre */}
+          <div className="reveal mt-14 grid auto-rows-fr gap-6 sm:grid-cols-2 lg:grid-cols-3 sm:max-lg:[&>*:last-child:nth-child(odd)]:col-span-2 sm:max-lg:[&>*:last-child:nth-child(odd)]:mx-auto sm:max-lg:[&>*:last-child:nth-child(odd)]:w-[calc(50%-0.75rem)] lg:[&>*:last-child:nth-child(3n+1)]:col-start-2">
             {team.people.map((p) => (
               <PersonCard key={p.name} {...p} />
             ))}
