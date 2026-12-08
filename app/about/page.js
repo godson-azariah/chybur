@@ -35,7 +35,7 @@ export default function AboutPage() {
         <TintSection>
           <SectionHeading title={team.title} subtitle={team.body} />
           {/* Rows of three (two on tablets), filled from the left */}
-          <div className="reveal mt-14 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="reveal mt-14 grid auto-rows-fr gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {team.people.map((p) => (
               <PersonCard key={p.name} {...p} />
             ))}
@@ -43,7 +43,7 @@ export default function AboutPage() {
           <div className="mt-24">
             <SectionHeading title={advisors.title} />
           </div>
-          <div className="reveal mt-14 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="reveal mt-14 grid auto-rows-fr gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {advisors.people.map((p) => (
               <PersonCard key={p.name} {...p} />
             ))}
