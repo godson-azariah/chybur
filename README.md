@@ -60,7 +60,7 @@ The inner-page people photos and the city photos are from [Pexels](https://www.p
 | File | Pexels photo |
 | --- | --- |
 | `people/services-8134100.webp` | https://www.pexels.com/photo/8134100/ |
-| `people/contact-3860839.webp` | https://www.pexels.com/photo/3860839/ |
+| `people/contact-8485854b.webp` | https://www.pexels.com/photo/8485854/ |
 | `photos/office-tampa-tech-blvd.webp` | the Tampa office photo used on piqual.com / aventei.com |
 | `photos/office-london-king-william-st.webp` | the London office photo used on aventei.com |
 | `photos/office-chennai-arihant-technopolis.webp` | the Chennai office photo used on piqual.com / aventei.com |
