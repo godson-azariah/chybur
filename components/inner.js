@@ -170,7 +170,7 @@ function Initials({ name, className = "" }) {
 // Shows initials until a real `photo` is set in lib/pages.js.
 export function PersonCard({ name, role, bio, photo }) {
   return (
-    <article className="flex h-full flex-col items-center rounded-[20px] bg-[radial-gradient(at_center,#fff_0%,rgba(10,36,99,0.16)_100%)] px-5 py-[25px] text-center transition-shadow duration-300 ease-out hover:shadow-[0_0_45px_3px_rgba(10,36,99,0.29)]">
+    <article className="flex h-full flex-col items-center rounded-[20px] bg-[radial-gradient(at_center,#fff_0%,rgba(10,36,99,0.16)_100%)] px-5 py-[25px] text-center transition-shadow duration-300 ease-out hover:shadow-[0_0_30px_0_rgba(10,36,99,0.14)]">
       {photo ? (
         <span className="block aspect-square w-[35%] rounded-full border-[3px] border-navy p-1">
           <span className="relative block size-full overflow-hidden rounded-full bg-white">
