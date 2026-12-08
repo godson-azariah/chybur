@@ -1,6 +1,6 @@
 import { ApplyForm } from "@/components/forms";
 import Icon from "@/components/Icon";
-import { IntroSection, PageHero, SolidCard } from "@/components/inner";
+import { PageHero, SolidCard, StorySection } from "@/components/inner";
 import { ChatBand, SectionHeading, TintSection, WhiteSection } from "@/components/sections";
 import SiteFooter from "@/components/SiteFooter";
 import SiteHeader from "@/components/SiteHeader";
@@ -16,9 +16,10 @@ export default function CareersPage() {
       <main>
         <PageHero title={page.hero} />
 
-        {/* Grow with Chybur: heading on top, text and people below */}
+        {/* Grow with Chybur: the heading and text centred, then Our Culture
+            (as on aventei.com) */}
         <TintSection>
-          <IntroSection {...page.intro} />
+          <StorySection {...page.intro} />
         </TintSection>
 
         {/* Why work here: four solid navy cards */}

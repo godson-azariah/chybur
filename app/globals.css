@@ -2,17 +2,16 @@
 
 @theme {
   /* Brand, from the logo. Green, as it always was: the home hero, the title
-     band on every inner page and the tinted sections. The rest is blue, as
-     the CEO asked: the solid cards, the panels, the icon tiles and the chat
-     band. Green stays on the buttons; red is the small accent (alerts, map
+     band on every inner page, the "Fancy a Chat?" band (always the same
+     colour and design as the hero) and the tinted sections. The rest is
+     blue, as the CEO asked: the solid cards, the panels and the icon
+     tiles. Green stays on the buttons; red is the small accent (alerts, map
      pins), like the logo's orbit.
      Titles stay near-black ink. */
-  --color-forest: #0c2618; /* the hero: deep green, not black */
+  --color-forest: #0c2618; /* the hero and the chat band: deep green, not black */
   --color-forest-soft: #133222; /* raised surfaces on the hero: cards, disc */
-  --color-deep: #0b1f4f; /* the chat band: deep blue */
   --color-green: #0b6e1a; /* logo green: buttons and accents */
   --color-leaf: #86d49a; /* muted mint: highlight text on the dark */
-  --color-mist-text: #aab7d1; /* body text on the deep blue (blue-grey, not white) */
   --color-red: #d0121b; /* icons, buttons, labels: the ~10% accent */
   --color-red-deep: #a80d15; /* red hover */
   --color-green-deep: #085514; /* green button hover */

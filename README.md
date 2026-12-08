@@ -19,7 +19,7 @@ app/
   careers/page.js         grow with Chybur, why work here, open positions (opens the application form), chat band
   contact/page.js         contact form, why choose Chybur, locations map
   api/forms/route.js      receives both forms and forwards them to FORMS_WEBHOOK_URL
-  globals.css             colour tokens from the logo (green hero and tinted sections, blue everywhere else, red accents), circuit texture, animations
+  globals.css             colour tokens from the logo (green hero, chat band and tinted sections, blue everywhere else, red accents), circuit texture, animations
   icon.png, apple-icon.png favicon (the red shield from the logo)
 components/
   SiteHeader.js           white header: logo, page links and Contact button (menu button below 1024px)
@@ -35,7 +35,7 @@ public/
   images/hero-pair.webp   hero photo (transparent background)
   images/art/*.webp       characters for the "Cybersecurity + IT Service Management = Chybur" cards (from the approved mockup)
   images/world-dots.svg   dotted world map (made by scripts/make-world-map.py)
-  images/team/*-cut.webp  team headshots, cut out (from aventei.com and piqual.com)
+  images/team/*-photo.webp  team headshots, the originals (from aventei.com and piqual.com)
   images/people/*.webp    people cut out of stock photos, for the inner pages (sources below)
   images/photos/*.webp    city photos for the office cards (sources below)
   clients/*.webp          client logos for "Trusted by Businesses" (from simbfi.com)
@@ -60,8 +60,6 @@ The inner-page people photos and the city photos are from [Pexels](https://www.p
 | File | Pexels photo |
 | --- | --- |
 | `people/services-8134100.webp` | https://www.pexels.com/photo/8134100/ |
-| `people/about-7433860.webp` | https://www.pexels.com/photo/7433860/ |
-| `people/careers-1036641.webp` | https://www.pexels.com/photo/1036641/ |
 | `people/contact-3860839.webp` | https://www.pexels.com/photo/3860839/ |
 | `photos/office-tampa-tech-blvd.webp` | the Tampa office photo used on piqual.com / aventei.com |
 | `photos/office-london-king-william-st.webp` | the London office photo used on aventei.com |

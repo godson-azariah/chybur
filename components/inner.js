@@ -11,15 +11,15 @@ import { keep } from "@/lib/text";
 // offices).
 
 // ---------------------------------------------------------------------------
-// Page hero: a short dark green band (the hero is the one green surface) with the page's title centred, and the
+// Page hero: a short dark green band with the page's title centred, and the
 // same circuit texture and falling characters as the home hero.
 export function PageHero({ title }) {
   return (
     <section className="relative isolate overflow-hidden bg-forest text-white">
       <div aria-hidden="true" className="circuit-dark-lg fade-center absolute inset-0 -z-10 opacity-50" />
       <AsciiField />
-      <div className="relative mx-auto max-w-7xl px-5 py-16 text-center sm:px-8 sm:py-20 lg:py-24">
-        <h1 className="animate-rise mx-auto max-w-6xl text-balance text-[clamp(2rem,4.2vw,3.4rem)] leading-[1.1] font-semibold tracking-[-0.025em]">
+      <div className="relative mx-auto max-w-7xl px-5 py-12 text-center sm:px-8 sm:py-14 lg:py-16">
+        <h1 className="animate-rise mx-auto max-w-6xl text-balance text-[clamp(1.75rem,3.3vw,2.75rem)] leading-[1.15] font-semibold tracking-[-0.025em]">
           {keep(title)}
         </h1>
       </div>
@@ -44,6 +44,36 @@ export function IntroSection({ title, body, cutout }) {
           <PeopleStage {...cutout} />
         </div>
       </div>
+    </>
+  );
+}
+
+// Story section, as on aventei.com's About and Careers pages: no image; the
+// heading and the paragraphs centred, then "Our Culture" with its values in
+// a row of white rounded boxes, each with a green check.
+export function StorySection({ title, body, culture }) {
+  return (
+    <>
+      <SectionHeading title={title} />
+      <div className="reveal mx-auto mt-8 max-w-3xl space-y-5 text-center text-lg leading-relaxed text-muted">
+        {body.map((p) => (
+          <p key={p.slice(0, 24)}>{keep(p)}</p>
+        ))}
+      </div>
+      <h3 className="reveal mt-16 text-center text-[1.75rem] leading-tight font-semibold tracking-[-0.02em] text-ink sm:text-[2.1rem]">
+        {culture.title}
+      </h3>
+      <ul className="reveal mx-auto mt-8 grid max-w-[740px] gap-4 sm:grid-cols-3 sm:gap-5">
+        {culture.values.map((v) => (
+          <li
+            key={v}
+            className="flex items-center justify-center gap-2.5 rounded-full border border-green/0 bg-white px-5 py-[18px] text-[1.3rem] font-bold text-ink shadow-[0_12px_30px_-18px_rgba(12,38,24,0.35)] transition-[translate,box-shadow,border-color] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1 hover:border-green/30 hover:shadow-[0_18px_36px_-18px_rgba(12,38,24,0.45)] motion-reduce:transition-none motion-reduce:hover:translate-y-0 max-sm:mx-auto max-sm:w-full max-sm:max-w-xs"
+          >
+            <Icon name="check" className="size-[1.15rem] shrink-0 text-green" />
+            {v}
+          </li>
+        ))}
+      </ul>
     </>
   );
 }
@@ -134,35 +164,26 @@ function Initials({ name, className = "" }) {
   );
 }
 
-// Person card, laid out like ignitho.com's, in our colours: a white card;
-// the photo (the person cut out, on white) inside a thin navy-to-green ring
-// that sits right on it; the name, the role in navy, a short navy-to-green
-// divider, the bio and the location, all centred. Shows initials until a
-// real `photo` is set in lib/pages.js.
-const BRAND_LINE = "bg-[linear-gradient(135deg,var(--color-navy),var(--color-green))]";
-
-export function PersonCard({ name, role, location, bio, photo }) {
+// Person card, as on aventei.com's About page: a rounded white card; the
+// original square headshot in a circle; the name, the role in italics, a
+// short solid red line and a short bio, all centred; a soft glow on hover.
+// Shows initials until a real `photo` is set in lib/pages.js.
+export function PersonCard({ name, role, bio, photo }) {
   return (
-    <article className={`${LIGHT_CARD} flex flex-col items-center px-7 pt-9 pb-8 text-center`}>
-      <span className={`block rounded-full p-[3px] shadow-[0_14px_30px_-12px_rgba(10,36,99,0.45)] ${BRAND_LINE}`}>
-        {photo ? (
-          <span className="relative block size-24 overflow-hidden rounded-full bg-white">
-            <Image src={photo} alt="" fill sizes="96px" className="object-cover object-top" />
+    <article className="flex h-full flex-col items-center rounded-[20px] bg-[radial-gradient(at_center,#fff_0%,rgba(10,36,99,0.16)_100%)] px-5 py-[25px] text-center transition-shadow duration-300 ease-out hover:shadow-[0_0_45px_3px_rgba(10,36,99,0.29)]">
+      {photo ? (
+        <span className="block aspect-square w-[35%] rounded-full border-[3px] border-navy p-1">
+          <span className="relative block size-full overflow-hidden rounded-full bg-white">
+            <Image src={photo} alt={name} fill unoptimized className="object-cover" />
           </span>
-        ) : (
-          <Initials name={name} className="size-24 bg-navy text-2xl" />
-        )}
-      </span>
-      <h3 className="mt-5 text-lg leading-snug font-semibold tracking-[-0.01em] text-ink">{name}</h3>
-      {role && <p className="mt-1 text-[0.92rem] font-medium text-navy">{role}</p>}
-      <span aria-hidden="true" className={`my-4 h-0.5 w-10 rounded-full ${BRAND_LINE}`} />
-      <p className="leading-relaxed text-muted">{keep(bio)}</p>
-      {location && (
-        <p className="mt-auto flex items-center gap-1.5 pt-5 text-sm font-medium text-ink/70">
-          <Icon name="mapPin" className="size-4 text-navy" />
-          {location}
-        </p>
+        </span>
+      ) : (
+        <Initials name={name} className="aspect-square w-[35%] bg-navy text-2xl" />
       )}
+      <h3 className="mt-5 text-xl leading-tight font-semibold tracking-[-0.01em] text-ink sm:text-[23px]">{name}</h3>
+      {role && <p className="mt-1.5 text-base font-semibold text-green italic">{role}</p>}
+      <span aria-hidden="true" className="my-4 h-0.5 w-10 rounded-full bg-red" />
+      <p className="leading-relaxed font-semibold text-muted">{keep(bio)}</p>
     </article>
   );
 }

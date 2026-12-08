@@ -1,4 +1,4 @@
-import { IntroSection, PageHero, PersonCard, SolidCard } from "@/components/inner";
+import { PageHero, PersonCard, SolidCard, StorySection } from "@/components/inner";
 import { ChatBand, SectionHeading, TintSection, WhiteSection } from "@/components/sections";
 import SiteFooter from "@/components/SiteFooter";
 import SiteHeader from "@/components/SiteHeader";
@@ -14,9 +14,10 @@ export default function AboutPage() {
       <main>
         <PageHero title={page.hero} />
 
-        {/* Who we are: heading on top, text and people below */}
+        {/* Who we are: the heading and text centred, then Our Culture
+            (as on aventei.com) */}
         <TintSection>
-          <IntroSection {...page.intro} />
+          <StorySection {...page.intro} />
         </TintSection>
 
         {/* Our culture: three values, solid navy cards */}
@@ -33,13 +34,10 @@ export default function AboutPage() {
             background, with the same cards */}
         <TintSection>
           <SectionHeading title={team.title} subtitle={team.body} />
-          {/* Rows of three (two on tablets); a card left alone on the last
-              row sits in the centre */}
-          <div className="reveal mt-14 flex flex-wrap justify-center gap-6">
+          {/* Rows of three (two on tablets), filled from the left */}
+          <div className="reveal mt-14 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {team.people.map((p) => (
-              <div key={p.name} className="flex w-full sm:w-[calc((100%-1.5rem)/2)] lg:w-[calc((100%-3rem)/3)] [&>*]:w-full">
-                <PersonCard {...p} />
-              </div>
+              <PersonCard key={p.name} {...p} />
             ))}
           </div>
           <div className="mt-24">

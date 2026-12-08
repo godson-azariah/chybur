@@ -63,6 +63,70 @@ function useSubmit(kind) {
   return { state, onSubmit };
 }
 
+// "I'm not a robot" check. A placeholder for now: ticking it shows a short
+// check, then a green tick; the form won't send until it's ticked. Swap in a
+// real service (Cloudflare Turnstile, hCaptcha or reCAPTCHA) before launch.
+function useCaptcha() {
+  const [status, setStatus] = useState("idle"); // idle, checking, done
+  const [missing, setMissing] = useState(false);
+  function verify() {
+    if (status !== "idle") return;
+    setMissing(false);
+    setStatus("checking");
+    setTimeout(() => setStatus("done"), 900);
+  }
+  // Wraps a submit handler so it only runs once the box is ticked.
+  const guard = (handler) => (e) => {
+    if (status !== "done") {
+      e.preventDefault();
+      setMissing(true);
+      return;
+    }
+    handler(e);
+  };
+  return { status, missing, verify, guard };
+}
+
+function Captcha({ status, missing, verify, className = "" }) {
+  return (
+    <div className={className}>
+      <div
+        className={`flex items-center justify-between gap-4 rounded-xl border bg-white px-4 py-3.5 transition-colors ${missing ? "border-red" : "border-ink/15"}`}
+      >
+        <button
+          type="button"
+          role="checkbox"
+          aria-checked={status === "done"}
+          aria-invalid={missing || undefined}
+          onClick={verify}
+          className="flex items-center gap-3.5 rounded-md text-[0.97rem] font-medium text-ink"
+        >
+          <span
+            className={`flex size-7 shrink-0 items-center justify-center rounded-md border-2 transition-colors ${
+              status === "done" ? "border-green bg-green text-white" : "border-ink/25 bg-white"
+            }`}
+          >
+            {status === "checking" && (
+              <span className="size-4 animate-spin rounded-full border-2 border-green border-t-transparent motion-reduce:animate-none" />
+            )}
+            {status === "done" && <Icon name="check" className="size-4" />}
+          </span>
+          I&apos;m not a robot
+        </button>
+        <span className="flex items-center gap-1.5 text-xs text-muted">
+          <Icon name="shieldCheck" className="size-4 text-green" />
+          Verification
+        </span>
+      </div>
+      {missing && (
+        <span role="alert" className="mt-2 block text-sm text-red">
+          Please confirm you&apos;re not a robot.
+        </span>
+      )}
+    </div>
+  );
+}
+
 // Hidden field that only bots fill in; the server drops those submissions.
 const Honeypot = () => (
   <input type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="absolute -left-[9999px] size-px opacity-0" />
@@ -104,12 +168,13 @@ function Failed() {
 
 export function ContactForm({ copy }) {
   const { state, onSubmit } = useSubmit("contact");
+  const captcha = useCaptcha();
   if (state === "sent") return <Sent message={copy.sent} />;
   // Laid out like ignitho.com's contact form: what the enquiry is about
   // first, then the person in pairs of fields, then when to talk, then one
   // full-width button.
   return (
-    <form onSubmit={onSubmit} className="relative grid gap-x-5 gap-y-6 sm:grid-cols-2">
+    <form onSubmit={captcha.guard(onSubmit)} className="relative grid gap-x-5 gap-y-6 sm:grid-cols-2">
       <Honeypot />
       <Select label="What do you need help with?" name="need" options={copy.needs} required className="sm:col-span-2" />
       <Field label="First Name" name="firstName" required autoComplete="given-name" placeholder="Your first name" />
@@ -119,6 +184,7 @@ export function ContactForm({ copy }) {
       <Field label="Your Role" name="role" autoComplete="organization-title" placeholder="e.g. IT Manager" />
       <Select label="How did you hear about us?" name="source" options={copy.sources} />
       <Field label="Preferred date and time" name="preferredTime" type="datetime-local" className="sm:col-span-2" />
+      <Captcha {...captcha} className="sm:col-span-2" />
       {state === "error" && (
         <div className="sm:col-span-2">
           <Failed />
@@ -149,6 +215,7 @@ const MAX_CV_MB = 5;
 
 export function ApplyForm({ copy }) {
   const { state, onSubmit } = useSubmit("apply");
+  const captcha = useCaptcha();
   const [fileName, setFileName] = useState("");
   const [fileError, setFileError] = useState("");
 
@@ -167,7 +234,7 @@ export function ApplyForm({ copy }) {
   }
 
   return (
-    <form onSubmit={onSubmit} className="relative grid gap-5 sm:grid-cols-2">
+    <form onSubmit={captcha.guard(onSubmit)} className="relative grid gap-5 sm:grid-cols-2">
       <Honeypot />
       <Field label="Full Name" name="fullName" required autoComplete="name" className="sm:col-span-2" />
       <Field label="Email Address" name="email" type="email" required autoComplete="email" />
@@ -199,6 +266,8 @@ export function ApplyForm({ copy }) {
         </span>
         {fileError && <span className="mt-2 block text-sm text-red">{fileError}</span>}
       </label>
+
+      <Captcha {...captcha} className="sm:col-span-2" />
 
       {state === "error" && (
         <div className="sm:col-span-2">

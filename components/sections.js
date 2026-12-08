@@ -1,4 +1,5 @@
 import Link from "next/link";
+import AsciiField from "@/components/AsciiField";
 import Icon from "@/components/Icon";
 import { site } from "@/lib/site";
 import { keep } from "@/lib/text";
@@ -99,18 +100,21 @@ export function ServiceCard({ icon, title, body }) {
 }
 
 // ---------------------------------------------------------------------------
-// "Fancy a Chat?": the deep blue band with waves along the top, the text and
-// button on the left and the dotted world map on the right.
+// "Fancy a Chat?": always the same colour and design as the hero (green,
+// the large circuit texture, the falling characters, white text), with waves
+// along the top, the text and button on the left and the dotted world map on
+// the right.
 
 export function ChatBand({ title, body, button, href, locations = site.cta.locations }) {
   return (
-    <section id="contact" className="relative isolate overflow-hidden bg-deep text-white">
-      <div aria-hidden="true" className="circuit-dark fade-left absolute inset-0 -z-10 opacity-40" />
+    <section id="contact" className="relative isolate overflow-hidden bg-forest text-white">
+      <div aria-hidden="true" className="circuit-dark-lg fade-left absolute inset-0 -z-10 opacity-50" />
+      <AsciiField />
       <Waves />
       <div className="relative mx-auto grid max-w-7xl items-center gap-12 px-5 pt-28 pb-20 sm:px-8 sm:pt-32 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:pb-24">
         <div className="text-center lg:text-left">
           <h2 className="text-[2.5rem] leading-tight font-semibold tracking-[-0.02em] sm:text-5xl">{title}</h2>
-          <p className="mx-auto mt-5 max-w-lg text-lg leading-relaxed text-mist-text lg:mx-0">{keep(body)}</p>
+          <p className="mx-auto mt-5 max-w-lg text-lg leading-relaxed text-white lg:mx-0">{keep(body)}</p>
           <Link href={href} className={`mt-8 ${GREEN_BUTTON}`}>
             {button}
             <Icon name="chevronRight" className="size-4" />
@@ -131,8 +135,8 @@ export const GREEN_BUTTON =
 function Waves() {
   return (
     <svg aria-hidden="true" viewBox="0 0 1440 120" preserveAspectRatio="none" className="absolute inset-x-0 top-0 -z-10 h-24 w-full sm:h-28">
-      <path d="M0 0 H1440 V46 C1260 88 1080 30 900 54 S540 96 360 62 S90 40 0 70 Z" fill="#0f2558" />
-      <path d="M0 0 H1440 V22 C1200 62 1020 10 840 34 S480 70 300 40 S80 20 0 44 Z" fill="#15306b" />
+      <path d="M0 0 H1440 V46 C1260 88 1080 30 900 54 S540 96 360 62 S90 40 0 70 Z" fill="#112e1e" />
+      <path d="M0 0 H1440 V22 C1200 62 1020 10 840 34 S480 70 300 40 S80 20 0 44 Z" fill="#173825" />
     </svg>
   );
 }
