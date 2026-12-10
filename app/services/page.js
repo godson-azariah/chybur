@@ -25,7 +25,7 @@ export default function ServicesPage() {
 
         {/* IT Service Management: four green cards */}
         <TintSection id="itsm">
-          <PillarSection {...page.itsm} />
+          <PillarSection {...page.itsm} variant="light" />
         </TintSection>
 
         {/* How we work: four steps */}

@@ -24,8 +24,8 @@ export default function AboutPage() {
         <WhiteSection>
           <SectionHeading title={culture.title} subtitle={culture.body} />
           <div className="reveal mx-auto mt-14 grid max-w-6xl auto-rows-fr gap-6 md:grid-cols-3">
-            {culture.items.map((v) => (
-              <SolidCard key={v.title} {...v} />
+            {culture.items.map((v, i) => (
+              <SolidCard key={v.title} {...v} variant="mark" index={i} />
             ))}
           </div>
         </WhiteSection>

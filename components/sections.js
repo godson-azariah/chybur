@@ -17,11 +17,16 @@ export function TintSection({ id, children }) {
   );
 }
 
-// A white section with the circuit texture in soft navy (green barely shows
-// on white).
+// A white section filled with soft blue, as piqual.com's sections are: a
+// light blue wash coming in from the top-left and bottom-right corners, and
+// the circuit texture in navy (green barely shows on white).
 export function WhiteSection({ id, children }) {
   return (
     <section id={id} className="relative isolate bg-white">
+      <div
+        aria-hidden="true"
+        className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_65%_80%_at_0%_0%,rgba(29,74,168,0.135),transparent_70%),radial-gradient(ellipse_65%_80%_at_100%_100%,rgba(29,74,168,0.135),transparent_70%)]"
+      />
       <div aria-hidden="true" className="circuit-navy fade-center absolute inset-0 -z-10" />
       <div className="mx-auto max-w-7xl px-5 py-20 sm:px-8 sm:py-24">{children}</div>
     </section>
@@ -66,35 +71,56 @@ export const CARD = "rounded-3xl transition duration-300 hover:-translate-y-1";
 // The faint ring keeps white cards visible on the white sections too.
 export const LIGHT_CARD = `${CARD} bg-white ring-1 ring-ink/[0.06] shadow-[0_14px_34px_-20px_rgba(14,23,40,0.28)] hover:shadow-[0_24px_48px_-20px_rgba(14,23,40,0.32)]`;
 
-// Light feature card: the heading on the left and the navy icon tile on the
-// right of the same line, a divider, then the text, all left-aligned.
-export function FeatureCard({ icon, title, body }) {
+// Service card (home page "Our Services"), after the cards on piqual.com
+// and nuivio.com, in our colours: a vivid gradient (navy to royal blue, or
+// deep green to green), a large soft ring cut off at the bottom corner and
+// the circuit texture in the top corner; the title with the icon on a white
+// tile, the text, what the service covers (two columns) and a "Learn more"
+// link to the Services page.
+const SERVICE_TONES = {
+  navy: {
+    bg: "bg-[linear-gradient(135deg,#0a2463_0%,#16378f_55%,#2148b8_100%)] shadow-[0_24px_48px_-24px_rgba(10,36,99,0.7)]",
+    icon: "text-navy",
+  },
+  green: {
+    bg: "bg-[linear-gradient(135deg,#0c3a1f_0%,#125c30_55%,#1a7a3d_100%)] shadow-[0_24px_48px_-24px_rgba(12,38,24,0.7)]",
+    icon: "text-green",
+  },
+};
+export function ServiceCard({ icon, title, body, points = [], href, tone = "navy" }) {
+  const t = SERVICE_TONES[tone];
   return (
-    <article className={`${LIGHT_CARD} p-7`}>
+    <article className={`${CARD} group relative isolate flex flex-col overflow-hidden p-8 text-white sm:p-10 ${t.bg}`}>
+      <div
+        aria-hidden="true"
+        className="circuit-dark absolute inset-0 -z-10 opacity-80 [mask-image:radial-gradient(ellipse_70%_80%_at_100%_0%,#000_0%,transparent_70%)]"
+      />
+      <span aria-hidden="true" className="absolute -right-24 -bottom-24 -z-10 size-72 rounded-full border-[28px] border-white/[0.07]" />
       <div className="flex items-center justify-between gap-4">
-        <h3 className="text-lg leading-snug font-semibold tracking-[-0.01em] text-ink">{keep(title, 20)}</h3>
-        <IconSquare name={icon} />
-      </div>
-      <div aria-hidden="true" className="mt-5 h-px bg-ink/10" />
-      <p className="mt-5 leading-relaxed text-muted">{keep(body)}</p>
-    </article>
-  );
-}
-
-// Service card, as on simbfi.com: a solid navy card, the title on the left
-// and the icon in a see-through square on the right of the same line, a
-// divider, white text.
-export function ServiceCard({ icon, title, body }) {
-  return (
-    <article className={`${CARD} bg-navy p-8 text-white shadow-[0_24px_48px_-24px_rgba(10,36,99,0.65)] sm:p-10`}>
-      <div className="flex items-center justify-between gap-6">
-        <h3 className="text-xl font-semibold tracking-[-0.01em] sm:text-2xl">{keep(title, 20)}</h3>
-        <span className="flex size-12 shrink-0 items-center justify-center rounded-xl border border-white/20 bg-white/10">
+        <h3 className="text-2xl leading-tight font-semibold tracking-[-0.02em]">{keep(title, 20)}</h3>
+        <span className={`flex size-12 shrink-0 items-center justify-center rounded-2xl bg-white shadow-[0_10px_20px_-10px_rgba(0,0,0,0.5)] ${t.icon}`}>
           <Icon name={icon} className="size-[1.35rem]" />
         </span>
       </div>
-      <div className="mt-6 h-px bg-white/15" />
-      <p className="mt-6 text-[1.05rem] leading-relaxed text-white/80">{keep(body)}</p>
+      <p className="mt-4 max-w-md text-[1.05rem] leading-relaxed text-white/80">{keep(body)}</p>
+      {points.length > 0 && (
+        <ul className="mt-7 grid gap-x-6 gap-y-3 sm:grid-cols-2">
+          {points.map((p) => (
+            <li key={p.label} className="flex items-center gap-3 text-[0.97rem] font-medium text-white/90">
+              <span aria-hidden="true" className="size-1.5 shrink-0 rounded-full bg-white/70" />
+              {p.label}
+            </li>
+          ))}
+        </ul>
+      )}
+      {href && (
+        <Link
+          href={href}
+          className="mt-auto self-start pt-9 font-medium text-white underline decoration-white/30 underline-offset-4 transition-colors hover:decoration-white"
+        >
+          Learn more
+        </Link>
+      )}
     </article>
   );
 }

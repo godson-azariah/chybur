@@ -1,7 +1,8 @@
 import Image from "next/image";
 import AsciiField from "@/components/AsciiField";
 import Icon from "@/components/Icon";
-import { CARD, ChatBand, FeatureCard, IconSquare, SectionHeading, ServiceCard, TintSection, WhiteSection } from "@/components/sections";
+import { SolidCard } from "@/components/inner";
+import { CARD, ChatBand, IconSquare, SectionHeading, ServiceCard, TintSection, WhiteSection } from "@/components/sections";
 import SiteFooter from "@/components/SiteFooter";
 import SiteHeader from "@/components/SiteHeader";
 import { site } from "@/lib/site";
@@ -63,7 +64,7 @@ export default function HomePage() {
         {/* ---- Our Services (white) ---- */}
         <WhiteSection id="services">
           <SectionHeading title={services.title} subtitle={services.subtitle} />
-          <div className="reveal mx-auto mt-14 grid max-w-5xl auto-rows-fr gap-8 md:grid-cols-2">
+          <div className="reveal mx-auto mt-14 grid max-w-6xl auto-rows-fr gap-8 md:grid-cols-2">
             {services.items.map((s) => (
               <ServiceCard key={s.title} {...s} />
             ))}
@@ -90,8 +91,8 @@ export default function HomePage() {
         <TintSection>
           <SectionHeading title={why.title} subtitle={why.subtitle} />
           <div className="reveal mt-14 grid auto-rows-fr gap-6 sm:grid-cols-2 xl:grid-cols-4">
-            {why.items.map((w) => (
-              <FeatureCard key={w.title} {...w} />
+            {why.items.map((w, i) => (
+              <SolidCard key={w.title} {...w} variant="light" index={i} />
             ))}
           </div>
         </TintSection>

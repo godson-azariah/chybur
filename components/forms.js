@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import Icon from "@/components/Icon";
 
 // The Contact form and the Careers application form. Both post to
@@ -23,7 +23,7 @@ function Field({ label, name, type = "text", required, autoComplete, placeholder
   );
 }
 
-function Select({ label, name, options, required, className = "" }) {
+function Select({ label, name, options, required, placeholder = "Choose one", className = "" }) {
   return (
     <label className={`block ${className}`}>
       <span className="mb-2 block text-sm font-medium text-ink">
@@ -33,7 +33,7 @@ function Select({ label, name, options, required, className = "" }) {
       <span className="relative block">
         <select name={name} required={required} defaultValue="" className={`${FIELD} appearance-none pr-11`}>
           <option value="" disabled>
-            Choose one
+            {placeholder}
           </option>
           {options.map((o) => (
             <option key={o}>{o}</option>
@@ -165,6 +165,56 @@ function Failed() {
 }
 
 // ---------------------------------------------------------------------------
+// The forms stay hidden until a button is clicked, as on aventei.com: the
+// button opens a pop-up with a title, a short intro, a close button and the
+// form. Escape, the close button or a click outside closes it.
+export function FormDialog({ button, title, body, children }) {
+  const ref = useRef(null);
+  const open = () => {
+    ref.current?.showModal();
+    document.body.style.overflow = "hidden";
+  };
+  const close = () => ref.current?.close();
+  return (
+    <>
+      <button
+        type="button"
+        onClick={open}
+        className="inline-flex items-center justify-center gap-2 rounded-full bg-green px-7 py-3.5 font-medium text-white shadow-[0_10px_24px_-10px_rgba(11,110,26,0.6)] transition-colors hover:bg-green-deep max-sm:w-full"
+      >
+        {button}
+        <Icon name="chevronRight" className="size-4" />
+      </button>
+      <dialog
+        ref={ref}
+        aria-label={title}
+        onClose={() => (document.body.style.overflow = "")}
+        onClick={(e) => e.target === ref.current && close()}
+        className="m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-2xl overflow-y-auto rounded-[28px] bg-white p-0 text-ink shadow-[0_40px_80px_-30px_rgba(6,16,42,0.6)] backdrop:bg-[#06102a]/60 backdrop:backdrop-blur-sm"
+      >
+        <div className="p-6 sm:p-10">
+          <div className="flex items-start justify-between gap-6">
+            <div>
+              <h2 className="text-2xl leading-tight font-semibold tracking-[-0.02em] sm:text-[1.75rem]">{title}</h2>
+              <p className="mt-2 leading-relaxed text-muted">{body}</p>
+            </div>
+            <button
+              type="button"
+              aria-label="Close"
+              onClick={close}
+              className="flex size-10 shrink-0 items-center justify-center rounded-full text-ink transition-colors hover:bg-ink/[0.06]"
+            >
+              <Icon name="close" className="size-5" />
+            </button>
+          </div>
+          <div className="mt-8">{children}</div>
+        </div>
+      </dialog>
+    </>
+  );
+}
+
+// ---------------------------------------------------------------------------
 
 export function ContactForm({ copy }) {
   const { state, onSubmit } = useSubmit("contact");
@@ -236,16 +286,17 @@ export function ApplyForm({ copy }) {
   return (
     <form onSubmit={captcha.guard(onSubmit)} className="relative grid gap-5 sm:grid-cols-2">
       <Honeypot />
-      <Field label="Full Name" name="fullName" required autoComplete="name" className="sm:col-span-2" />
+      {/* The same fields, in the same order, as aventei.com's application form */}
+      <Field label="Full Name" name="fullName" required autoComplete="name" />
       <Field label="Email Address" name="email" type="email" required autoComplete="email" />
-      <Field label="Phone Number" name="phone" type="tel" autoComplete="tel" />
-      <Field label="Location" name="location" autoComplete="address-level2" placeholder="City, country" />
-      <Select label="Role Interested In" name="roleInterest" options={copy.roles} required />
-      <Field label="LinkedIn Profile" name="linkedin" type="url" placeholder="https://linkedin.com/in/…" className="sm:col-span-2" />
+      <Field label="Phone Number" name="phone" type="tel" required autoComplete="tel" />
+      <Field label="Location" name="location" required autoComplete="address-level2" placeholder="City, country" />
+      <Select label="Role Interested In" name="roleInterest" options={copy.roles} required placeholder="Select Role" />
+      <Field label="LinkedIn Profile" name="linkedin" type="url" required placeholder="https://linkedin.com/in/…" />
 
       <label className="block sm:col-span-2">
         <span className="mb-2 block text-sm font-medium text-ink">
-          Resume/CV<span className="text-red"> *</span>
+          Upload Resume / CV<span className="text-red"> *</span>
         </span>
         <span className="relative flex cursor-pointer items-center gap-4 rounded-xl border border-dashed border-ink/25 bg-tint/50 px-4 py-4 transition-colors hover:border-green has-[:focus-visible]:border-green has-[:focus-visible]:ring-4 has-[:focus-visible]:ring-green/15">
           <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-white text-navy shadow-sm">
@@ -274,8 +325,9 @@ export function ApplyForm({ copy }) {
           <Failed />
         </div>
       )}
-      <div className="flex flex-col items-start gap-4 pt-1 sm:col-span-2">
-        <Submit state={state} label={copy.submit} />
+      <div className="flex flex-col gap-4 pt-1 sm:col-span-2">
+        <Submit state={state} label={copy.submit} wide />
+        <p className="text-center text-sm text-muted">{copy.note}</p>
       </div>
     </form>
   );

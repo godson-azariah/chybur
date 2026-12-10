@@ -41,6 +41,15 @@ export default function ContactPage() {
                   </li>
                 ))}
               </ul>
+              <p className="text-xl font-semibold tracking-[-0.01em]">{intro.next.title}</p>
+              <ul className="mt-4 mb-8 space-y-3">
+                {intro.next.steps.map((t) => (
+                  <li key={t} className="flex items-start gap-3 text-[0.97rem] leading-relaxed text-white/80">
+                    <Icon name="circleCheck" className="mt-0.5 size-5 shrink-0 text-leaf" />
+                    {t}
+                  </li>
+                ))}
+              </ul>
               {/* The team, cut out, across the full width of the panel */}
               <Image
                 src={intro.cutout.src}
@@ -58,8 +67,8 @@ export default function ContactPage() {
         <WhiteSection>
           <SectionHeading title={why.title} />
           <div className="reveal mt-14 grid auto-rows-fr gap-6 md:grid-cols-3">
-            {why.items.map((w) => (
-              <SolidCard key={w.title} {...w} />
+            {why.items.map((w, i) => (
+              <SolidCard key={w.title} {...w} variant="mark" index={i} />
             ))}
           </div>
         </WhiteSection>
