@@ -6,6 +6,7 @@ import { ChatBand, SectionHeading, TintSection, WhiteSection } from "@/component
 import SiteFooter from "@/components/SiteFooter";
 import SiteHeader from "@/components/SiteHeader";
 import { contactPage as page, discoveryCall } from "@/lib/pages";
+import { keep } from "@/lib/text";
 
 export const metadata = page.meta;
 
@@ -25,28 +26,19 @@ export default function ContactPage() {
             <div className="reveal rounded-[28px] border border-ink/[0.06] bg-white p-6 shadow-[0_30px_60px_-30px_rgba(10,36,99,0.3)] sm:p-10">
               <ContactForm copy={page.form} />
             </div>
-            {/* Navy panel: the office list, then a group of colleagues cut out
+            {/* Navy panel: why choose Chybur, then a group of colleagues cut out
                 of their photo, standing on the panel's bottom edge */}
             <aside className="reveal relative isolate flex flex-col overflow-hidden rounded-[28px] bg-navy px-7 pt-8 text-white shadow-[0_30px_60px_-30px_rgba(10,36,99,0.55)] sm:px-9">
               <div aria-hidden="true" className="circuit-dark absolute inset-0 -z-10 opacity-70" />
-              <p className="text-xl font-semibold tracking-[-0.01em]">Our offices</p>
-              <ul className="mt-4 mb-8 divide-y divide-white/10 border-y border-white/10">
-                {locations.offices.map((o) => (
-                  <li key={o.city} className="flex items-center gap-3 py-3.5 text-[0.97rem] text-white/80">
-                    <Icon name="mapPin" className="size-5 shrink-0 text-leaf" />
-                    <span>
-                      <span className="font-semibold text-white">{o.city}</span>, {o.country}
-                      {o.hq && " (HQ)"}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-              <p className="text-xl font-semibold tracking-[-0.01em]">{intro.next.title}</p>
-              <ul className="mt-4 mb-8 space-y-3">
-                {intro.next.steps.map((t) => (
-                  <li key={t} className="flex items-start gap-3 text-[0.97rem] leading-relaxed text-white/80">
-                    <Icon name="circleCheck" className="mt-0.5 size-5 shrink-0 text-leaf" />
-                    {t}
+              <p className="text-xl font-semibold tracking-[-0.01em]">{intro.panel.title}</p>
+              <ul className="mt-6 mb-8 space-y-6">
+                {intro.panel.items.map((it) => (
+                  <li key={it.title} className="flex items-start gap-3.5">
+                    <Icon name={it.icon} className="mt-0.5 size-5 shrink-0 text-leaf" />
+                    <div>
+                      <p className="font-semibold text-white">{it.title}</p>
+                      <p className="mt-1 text-[0.95rem] leading-relaxed text-white/75">{keep(it.body)}</p>
+                    </div>
                   </li>
                 ))}
               </ul>
