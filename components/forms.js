@@ -190,24 +190,23 @@ export function FormDialog({ button, title, body, children }) {
         aria-label={title}
         onClose={() => (document.body.style.overflow = "")}
         onClick={(e) => e.target === ref.current && close()}
-        className="m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-2xl overflow-y-auto rounded-[28px] bg-white p-0 text-ink shadow-[0_40px_80px_-30px_rgba(6,16,42,0.6)] backdrop:bg-[#06102a]/60 backdrop:backdrop-blur-sm"
+        className="m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-2xl overflow-y-auto overscroll-contain rounded-[28px] bg-white p-0 text-left text-ink shadow-[0_40px_80px_-30px_rgba(6,16,42,0.6)] backdrop:bg-[#06102a]/60 backdrop:backdrop-blur-sm"
       >
-        <div className="p-6 sm:p-10">
-          <div className="flex items-start justify-between gap-6">
-            <div>
-              <h2 className="text-2xl leading-tight font-semibold tracking-[-0.02em] sm:text-[1.75rem]">{title}</h2>
-              <p className="mt-2 leading-relaxed text-muted">{body}</p>
-            </div>
-            <button
-              type="button"
-              aria-label="Close"
-              onClick={close}
-              className="flex size-10 shrink-0 items-center justify-center rounded-full text-ink transition-colors hover:bg-ink/[0.06]"
-            >
-              <Icon name="close" className="size-5" />
-            </button>
-          </div>
-          <div className="mt-8">{children}</div>
+        {/* The title and close button stay pinned while the form scrolls */}
+        <div className="sticky top-0 z-10 flex items-center justify-between gap-4 bg-white px-6 pt-6 pb-3 sm:px-10 sm:pt-9">
+          <h2 className="text-[1.375rem] leading-tight font-semibold tracking-[-0.02em] sm:text-[1.75rem]">{title}</h2>
+          <button
+            type="button"
+            aria-label="Close"
+            onClick={close}
+            className="-mr-2 flex size-10 shrink-0 items-center justify-center rounded-full text-ink transition-colors hover:bg-ink/[0.06]"
+          >
+            <Icon name="close" className="size-5" />
+          </button>
+        </div>
+        <div className="px-6 pb-7 sm:px-10 sm:pb-10">
+          <p className="leading-relaxed text-muted">{body}</p>
+          <div className="mt-7 sm:mt-8">{children}</div>
         </div>
       </dialog>
     </>
@@ -287,9 +286,9 @@ export function ApplyForm({ copy }) {
     <form onSubmit={captcha.guard(onSubmit)} className="relative grid gap-5 sm:grid-cols-2">
       <Honeypot />
       {/* The same fields, in the same order, as aventei.com's application form */}
-      <Field label="Full Name" name="fullName" required autoComplete="name" />
-      <Field label="Email Address" name="email" type="email" required autoComplete="email" />
-      <Field label="Phone Number" name="phone" type="tel" required autoComplete="tel" />
+      <Field label="Full Name" name="fullName" required autoComplete="name" placeholder="Your full name" />
+      <Field label="Email Address" name="email" type="email" required autoComplete="email" placeholder="you@email.com" />
+      <Field label="Phone Number" name="phone" type="tel" required autoComplete="tel" placeholder="Your phone number" />
       <Field label="Location" name="location" required autoComplete="address-level2" placeholder="City, country" />
       <Select label="Role Interested In" name="roleInterest" options={copy.roles} required placeholder="Select Role" />
       <Field label="LinkedIn Profile" name="linkedin" type="url" required placeholder="https://linkedin.com/in/…" />
